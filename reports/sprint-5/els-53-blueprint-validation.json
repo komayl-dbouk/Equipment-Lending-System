@@ -1,0 +1,267 @@
+{
+  "scope": "Synthetic HTML design specimen in headless Chromium; not real backend, browser authentication or WCAG certification",
+  "browser": "158.0.4370.45",
+  "checks": [
+    {
+      "name": "overview fits 1440px",
+      "result": "passed"
+    },
+    {
+      "name": "equipment fits 1440px",
+      "result": "passed"
+    },
+    {
+      "name": "students fits 1440px",
+      "result": "passed"
+    },
+    {
+      "name": "loans fits 1440px",
+      "result": "passed"
+    },
+    {
+      "name": "signin fits 1440px",
+      "result": "passed"
+    },
+    {
+      "name": "overview fits 768px",
+      "result": "passed"
+    },
+    {
+      "name": "equipment fits 768px",
+      "result": "passed"
+    },
+    {
+      "name": "students fits 768px",
+      "result": "passed"
+    },
+    {
+      "name": "loans fits 768px",
+      "result": "passed"
+    },
+    {
+      "name": "signin fits 768px",
+      "result": "passed"
+    },
+    {
+      "name": "overview fits 360px",
+      "result": "passed"
+    },
+    {
+      "name": "equipment fits 360px",
+      "result": "passed"
+    },
+    {
+      "name": "students fits 360px",
+      "result": "passed"
+    },
+    {
+      "name": "loans fits 360px",
+      "result": "passed"
+    },
+    {
+      "name": "signin fits 360px",
+      "result": "passed"
+    },
+    {
+      "name": "loading state",
+      "result": "passed"
+    },
+    {
+      "name": "empty state",
+      "result": "passed"
+    },
+    {
+      "name": "error state",
+      "result": "passed"
+    },
+    {
+      "name": "success state",
+      "result": "passed"
+    },
+    {
+      "name": "Review dialog fits mobile and keyboard focus remains within modal",
+      "result": "passed"
+    },
+    {
+      "name": "Borrow validates dates, preserves back-step values and large decimal IDs",
+      "result": "passed"
+    },
+    {
+      "name": "Return removes active view and preserves filtered history",
+      "result": "passed"
+    },
+    {
+      "name": "Student registration renders text safely",
+      "result": "passed"
+    },
+    {
+      "name": "Duplicate-email recovery, Escape and focus restoration",
+      "result": "passed"
+    },
+    {
+      "name": "Returned-history delete protection and confirmed unused-item deletion",
+      "result": "passed"
+    },
+    {
+      "name": "No API/external requests, stored credentials/data or JavaScript errors",
+      "result": "passed"
+    },
+    {
+      "name": "Reduced-motion transitions disabled",
+      "result": "passed"
+    }
+  ],
+  "errors": [],
+  "requestCount": 24,
+  "screenshots": [
+    {
+      "path": "docs/frontend/screenshots/borrow-review-desktop.png",
+      "sha256": "c5f03a0eff33c1a985992a53025e65d895482eaeb213dbe103553fd61011552c"
+    },
+    {
+      "path": "docs/frontend/screenshots/borrow-review-mobile.png",
+      "sha256": "7f37f4363d731541e554add363873a9409f00465c0d1cdbf50859ab1febea357"
+    },
+    {
+      "path": "docs/frontend/screenshots/equipment-desktop.png",
+      "sha256": "5c4bf2071bb9711265ec07f921c5fc9e1160591c2e1e0530635aa96635521b42"
+    },
+    {
+      "path": "docs/frontend/screenshots/equipment-mobile.png",
+      "sha256": "a90ad6f10368588cef7266978d142c0dcb19c79a7d0f3547a4919937415f5022"
+    },
+    {
+      "path": "docs/frontend/screenshots/loans-desktop.png",
+      "sha256": "63ed73645cc0b3dd48099c80b1915d7764e606fc5d59514c1925f8301048c461"
+    },
+    {
+      "path": "docs/frontend/screenshots/loans-mobile.png",
+      "sha256": "6dc34be13fc709585544c9611072c94019d91e277ff80a7b3e2f369a48351261"
+    },
+    {
+      "path": "docs/frontend/screenshots/overview-desktop.png",
+      "sha256": "796a0fcaf7417790e1beeea5b6d1ffee3de00974a9be0c08451dde1f53ac4b4c"
+    },
+    {
+      "path": "docs/frontend/screenshots/overview-mobile.png",
+      "sha256": "c6717b8a52793a365030fb7e74c1f606f64fb2dde12d386430518bc089e58dee"
+    },
+    {
+      "path": "docs/frontend/screenshots/signin-desktop.png",
+      "sha256": "a7c4f4966e68830def0130b9dfa7fb374f700ef2e1f4a7c4f66ab76de37a33d0"
+    },
+    {
+      "path": "docs/frontend/screenshots/signin-mobile.png",
+      "sha256": "e56beef47e4317120837ebe355828359f4be6fb91c099d32bceb8934ce97a90c"
+    },
+    {
+      "path": "docs/frontend/screenshots/state-empty-mobile.png",
+      "sha256": "9b6b531ebc948e89990bde4970d3f6009f2a654dea6defd237f5fae13d568bab"
+    },
+    {
+      "path": "docs/frontend/screenshots/state-empty.png",
+      "sha256": "c70643c2bff5f2ab7ebcba266eb15ad70860b3261cfc9f86c73278ce41aae2c4"
+    },
+    {
+      "path": "docs/frontend/screenshots/state-error-mobile.png",
+      "sha256": "72c881a1df8d21f61c2d6e3a56ab72da5d824298239ec7af31f1dea2fb742bdd"
+    },
+    {
+      "path": "docs/frontend/screenshots/state-error.png",
+      "sha256": "fb0044321387c85fdd5f2350efdb1d705d9aa36b4922a7e07d73cbd0c7fb6234"
+    },
+    {
+      "path": "docs/frontend/screenshots/state-loading-mobile.png",
+      "sha256": "72649732d0d3c18658abc875afb34136e93e4c20f7e7e676efa81700a2c98222"
+    },
+    {
+      "path": "docs/frontend/screenshots/state-loading.png",
+      "sha256": "5115a1aff4f9784d7a4d6c009321865c461411d642d4436ca1b7472d7a21cf12"
+    },
+    {
+      "path": "docs/frontend/screenshots/state-success-mobile.png",
+      "sha256": "73a0b7d137ec6e5965d819fe05b11b5f8235746a9fa16d837598007e4ec78baa"
+    },
+    {
+      "path": "docs/frontend/screenshots/state-success.png",
+      "sha256": "2c13face48511e3c43599752cc2c618eac28a632882a0fb39d4a003065c62859"
+    },
+    {
+      "path": "docs/frontend/screenshots/students-desktop.png",
+      "sha256": "2d66566cfe3105b67c4353a2aae998f7561442918fcc430f6eedca99793e0272"
+    },
+    {
+      "path": "docs/frontend/screenshots/students-mobile.png",
+      "sha256": "02afdcfc016964efb6871598607bc416f859a4b966cdd9472118575734d4492a"
+    }
+  ],
+  "baseCommit": "52ed43d61b884f9300749b7c44484d44499b0f3d",
+  "contrastPairs": [
+    {
+      "foreground": "ink",
+      "background": "surface",
+      "ratio": 13.32,
+      "minimum": 4.5,
+      "result": "passed"
+    },
+    {
+      "foreground": "muted",
+      "background": "surface",
+      "ratio": 6.21,
+      "minimum": 4.5,
+      "result": "passed"
+    },
+    {
+      "foreground": "primary",
+      "background": "surface",
+      "ratio": 7.07,
+      "minimum": 4.5,
+      "result": "passed"
+    },
+    {
+      "foreground": "overdueText",
+      "background": "overdueSurface",
+      "ratio": 6.27,
+      "minimum": 4.5,
+      "result": "passed"
+    },
+    {
+      "foreground": "activeText",
+      "background": "activeSurface",
+      "ratio": 6.57,
+      "minimum": 4.5,
+      "result": "passed"
+    },
+    {
+      "foreground": "danger",
+      "background": "surface",
+      "ratio": 7.1,
+      "minimum": 4.5,
+      "result": "passed"
+    },
+    {
+      "foreground": "controlBorder",
+      "background": "surface",
+      "ratio": 3.86,
+      "minimum": 3,
+      "result": "passed"
+    },
+    {
+      "foreground": "focus",
+      "background": "canvas",
+      "ratio": 6.44,
+      "minimum": 3,
+      "result": "passed"
+    }
+  ],
+  "contrastScope": "Declared token pairs only, not computed-style coverage or WCAG certification.",
+  "fileSha256": {
+    "docs/frontend/prototype/app.js": "87d8814511bf20eda3eb0c992e89538150b06a4ba408ed1d7ce2396094d27b81",
+    "docs/frontend/prototype/favicon.svg": "4767c4cee430111d4ad8068ed50b460fd76e8d274066a7b93bcc16e5e0ff2ba0",
+    "docs/frontend/prototype/index.html": "feb000ca903d7e826a1dc3a957503b1672796f65c4c2bad5c12432a2788d8f45",
+    "docs/frontend/prototype/styles.css": "42c9b730044ca3803f1689078e605d9e9c7cd270e0a3cf0b5ee92276b7d25cbe",
+    "tools/frontend/check_blueprint.mjs": "1c4f8352bba28f5c72370e13934995f188fd630ba9827660344f6e0bbfa54d72",
+    "docs/frontend/design-tokens.json": "56c057844e90177c50846cb2afcaafee2b03447988d45f7a3e1e413832a29c95"
+  },
+  "textHashPolicy": "SHA-256 of UTF-8 source bytes after CRLF-to-LF normalization, matching canonical Git blobs; screenshots hash exact binary bytes."
+}

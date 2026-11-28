@@ -1,0 +1,121 @@
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import { createRequire } from 'node:module';
+import assert from 'node:assert/strict';
+
+const modules = process.env.ELS_BROWSER_MODULES;
+if (!modules) throw new Error('Set ELS_BROWSER_MODULES to the directory containing Playwright.');
+const require = createRequire(path.join(modules, 'playwright/package.json'));
+const { chromium } = require('playwright');
+const base = process.env.ELS_PREVIEW_URL || 'http://127.0.0.1:8765';
+const output = path.resolve('target/els53');
+const screenshots = path.resolve('docs/frontend/screenshots');
+await fs.mkdir(output, {recursive:true});
+await fs.mkdir(screenshots, {recursive:true});
+const browser = await chromium.launch({headless:true, ...(process.env.ELS_BROWSER_CHANNEL?{channel:process.env.ELS_BROWSER_CHANNEL}:{})});
+const context = await browser.newContext({viewport:{width:1440,height:1080},reducedMotion:'reduce'});
+const page = await context.newPage();
+const errors = [], requests = [], checks = [];
+page.on('pageerror', error=>errors.push(String(error)));
+page.on('console', message=>{if(message.type()==='error')errors.push(message.text());});
+page.on('request', request=>requests.push(request.url()));
+const record = (name, detail='passed')=>checks.push({name,result:detail});
+try {
+  await page.goto(base+'/#/overview');
+  await page.getByRole('heading',{name:'Keep good things moving.'}).waitFor();
+  for (const [width,height,label] of [[1440,1080,'desktop'],[768,1024,'tablet'],[360,900,'mobile']]) {
+    await page.setViewportSize({width,height});
+    for (const route of ['overview','equipment','students','loans','signin']) {
+      await page.goto(base+'/#/'+route);
+      await page.locator('h1').waitFor();
+      assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),`${route} overflows ${width}`);
+      if(label!=='tablet')await page.screenshot({path:path.join(screenshots,`${route}-${label}.png`),fullPage:true});
+      record(`${route} fits ${width}px`);
+    }
+  }
+  await page.setViewportSize({width:1440,height:1080});
+  await page.goto(base+'/#/overview');
+  for(const state of ['loading','empty','error','success']) {
+    await page.getByLabel('Screen state').selectOption(state);
+    await page.screenshot({path:path.join(screenshots,`state-${state}.png`),fullPage:true});
+    await page.setViewportSize({width:360,height:900});
+    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+    await page.screenshot({path:path.join(screenshots,`state-${state}-mobile.png`),fullPage:true});
+    await page.setViewportSize({width:1440,height:1080});
+    if(state==='loading')assert(await page.locator('[aria-busy=true]').count());
+    if(state==='error'){await page.getByRole('button',{name:'Try again',exact:true}).click();await page.getByRole('heading',{name:'Keep good things moving.'}).waitFor();}
+    record(`${state} state`);
+  }
+  await page.getByLabel('Screen state').selectOption('ready');
+  await page.goto(base+'/#/equipment');
+  await page.getByLabel('Search loaded equipment').fill('Canon');
+  assert.equal(await page.locator('.equipment-card').count(),1);
+  await page.getByRole('button',{name:'Borrow this item',exact:true}).click();
+  assert(await page.locator('#borrow-equipment').inputValue()==='9007199254740993');
+  await page.getByLabel('Borrower',{exact:true}).selectOption('9223372036854775807');
+  await page.getByLabel('Borrowing date',{exact:true}).fill('2030-06-16');
+  await page.getByLabel('Due date',{exact:true}).fill('2030-06-16');
+  await page.getByRole('button',{name:'Review loan',exact:true}).click();
+  await page.getByRole('alert').filter({hasText:'Choose a due date after'}).waitFor();
+  await page.getByLabel('Due date',{exact:true}).fill('2030-06-22');
+  await page.getByRole('button',{name:'Review loan',exact:true}).click();
+  await page.getByRole('button',{name:'Back',exact:true}).click();
+  assert.equal(await page.getByLabel('Borrowing date',{exact:true}).inputValue(),'2030-06-16');
+  await page.getByRole('button',{name:'Review loan',exact:true}).click();
+  await page.screenshot({path:path.join(screenshots,'borrow-review-desktop.png'),fullPage:true});
+  await page.setViewportSize({width:360,height:900});
+  await page.screenshot({path:path.join(screenshots,'borrow-review-mobile.png'),fullPage:true});
+  assert(await page.locator('dialog').evaluate(d=>d.getBoundingClientRect().right<=innerWidth));
+  for(let i=0;i<6;i++){await page.keyboard.press('Tab');assert(await page.locator('dialog').evaluate(d=>d.contains(document.activeElement)));}
+  record('Review dialog fits mobile and keyboard focus remains within modal');
+  await page.setViewportSize({width:1440,height:1080});
+  await page.getByRole('button',{name:'Record loan',exact:true}).click();
+  assert.equal(await page.locator('.equipment-card').getByText('On loan',{exact:true}).count(),1);
+  record('Borrow validates dates, preserves back-step values and large decimal IDs');
+  await page.goto(base+'/#/loans?state=active&equipmentId=9007199254740993');
+  assert.equal(await page.locator('.loan-row').count(),1);
+  await page.getByRole('button',{name:'Record return',exact:true}).click();
+  await page.getByLabel('Return date',{exact:true}).fill('2030-06-16');
+  await page.locator('dialog').getByRole('button',{name:'Record return',exact:true}).click();
+  await page.getByRole('heading',{name:'No loans in this view.'}).waitFor();
+  await page.goto(base+'/#/loans?state=returned&equipmentId=9007199254740993');
+  assert.equal(await page.locator('.loan-row').count(),1);
+  record('Return removes active view and preserves filtered history');
+  await page.goto(base+'/#/students');
+  await page.getByRole('button',{name:'+ Register student',exact:true}).click();
+  await page.getByLabel('Name',{exact:true}).fill('Synthetic <img src=x onerror=alert(1)>');
+  await page.getByLabel('University email',{exact:true}).fill('new@example.test');
+  await page.getByRole('button',{name:'Save student',exact:true}).click();
+  assert.equal(await page.locator('.person-name').filter({hasText:'<img src=x'}).count(),1);
+  assert.equal(await page.locator('.person-name img').count(),0);
+  record('Student registration renders text safely');
+  await page.getByRole('button',{name:'+ Register student',exact:true}).click();
+  await page.getByLabel('Name',{exact:true}).fill('Duplicate');
+  await page.getByLabel('University email',{exact:true}).fill('MAYA.HADDAD@example.test');
+  await page.getByRole('button',{name:'Save student',exact:true}).click();
+  await page.getByRole('alert').filter({hasText:'already registered'}).waitFor();
+  await page.keyboard.press('Escape');
+  assert.equal(await page.locator('dialog[open]').count(),0);
+  assert.equal(await page.evaluate(()=>document.activeElement.id),'student-main');
+  record('Duplicate-email recovery, Escape and focus restoration');
+  await page.goto(base+'/#/equipment');
+  await page.locator('#equipment-108').click();
+  assert(await page.getByRole('button',{name:'Delete equipment',exact:true}).isDisabled());
+  await page.keyboard.press('Escape');
+  await page.locator('#equipment-109').click();
+  await page.getByRole('button',{name:'Delete equipment',exact:true}).click();
+  await page.locator('dialog').getByRole('button',{name:'Delete equipment',exact:true}).click();
+  assert.equal(await page.locator('#equipment-109').count(),0);
+  record('Returned-history delete protection and confirmed unused-item deletion');
+  const storage = await page.evaluate(()=>({local:localStorage.length,session:sessionStorage.length}));
+  assert.deepEqual(storage,{local:0,session:0});
+  assert(requests.every(url=>url.startsWith(base+'/')||url.startsWith('data:')));
+  assert(!requests.some(url=>url.includes('/api/')));
+  assert.equal(errors.length,0,errors.join('\n'));
+  record('No API/external requests, stored credentials/data or JavaScript errors');
+  assert(await page.evaluate(()=>getComputedStyle(document.querySelector('.button')).transitionDuration==='0s'));
+  record('Reduced-motion transitions disabled');
+  const result={scope:'Synthetic HTML design specimen in headless Chromium; not real backend, browser authentication or WCAG certification',browser:browser.version(),checks,errors,requestCount:requests.length,screenshots:'docs/frontend/screenshots'};
+  await fs.writeFile(path.join(output,'browser-results.json'),JSON.stringify(result,null,2)+'\n');
+  console.log(`${checks.length} prototype browser checks passed; screenshots saved.`);
+} finally {await browser.close();}

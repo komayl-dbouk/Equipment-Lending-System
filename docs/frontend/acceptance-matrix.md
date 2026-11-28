@@ -1,0 +1,24 @@
+# Staff frontend implementation acceptance matrix
+
+These are executable-test targets for ELS-54 through ELS-65, not results from the ELS-53 synthetic specimen. Record actual source, commands, browser/network/database profile, results and CI as implementation proceeds. Use isolated synthetic PostgreSQL data and no real staff credential in traces/screenshots/logs.
+
+| ID | Scenario and independent expected result | Implementation / acceptance owner |
+| --- | --- | --- |
+| WEB01 | Missing/wrong staff access and browser sign-out: no protected data or committed writes; no secret in storage/URL/logs; no cache-based access restoration or automatic mutation replay. | ELS-56 / ELS-64 |
+| WEB02 | Cross-site/same-site foreign-origin forms/fetch, Origin null/foreign and unsupported request modes are rejected without writes. Native authenticated CLI JSON requests remain compatible. Verify real Chromium/Firefox plus HTTP boundary probes. | ELS-56 / ELS-64 |
+| WEB03 | Student directory: empty browse, name/email search, literal `%`/`_`, two-character threshold, raw max length, page/size bounds, stable name/id order, empty page and complete matching totals. Assert query bounds in PostgreSQL, not a Java-side slice of an unbounded load. | ELS-54 / ELS-64 |
+| WEB04 | Reference batch: <=50 raw IDs, empty/invalid/duplicate/missing cases, one bounded query and stable ID ordering; a visible history page has no one-request-per-row pattern. | ELS-54 / ELS-61 / ELS-64 |
+| WEB05 | Every safe-long boundary survives raw wire parse, selection, cache, query/path and numeric mutation serialization exactly. Include 9007199254740993 and signed-64-bit maximum; reject fractions, invalid representations, zero/negative/overflow. | ELS-56 / ELS-64 |
+| WEB06 | Student create/edit and equipment create/edit: raw lengths, normalization, duplicate conflict recovery, canceled drafts and cache refresh; actual stored values match the UI. No new student delete or institutional email-domain rule. | ELS-57/58 / ELS-64 |
+| WEB07 | Successful borrow commits one exact loan; stale availability/concurrent borrow yields one winner and a truthful conflict. Keep borrower/date draft and do not auto-replay. Double-click cannot issue duplicate client writes. | ELS-59 / ELS-64 |
+| WEB08 | Return updates the original row once, restores availability, preserves all history and permits a new loan with a new ID. Duplicate return cannot overwrite its date. Use independent SQL before/after. | ELS-59 / ELS-64 |
+| WEB09 | Overdue means active and due strictly before Beirut day; due-today and returned loans excluded. Test UTC/Beirut day boundary without transporting calendar strings as instants. | ELS-61 / ELS-64 |
+| WEB10 | Combined borrower/item filters use AND; valid no-match is empty, not false 404. Readable labels come from the bounded/cache strategy; partial label failure is explicitly unavailable. | ELS-61 / ELS-64 |
+| WEB11 | Unused equipment deletion is confirmed and persisted; active or returned history rejects deletion even after a race. No history is erased to make the UI succeed. | ELS-57 / ELS-64 |
+| WEB12 | Overview values equal the complete trusted API/SQL state before/after mutations. Failed/partial/capped lists do not become zero/global totals. “Recent loans” is not invented timestamped audit activity. | ELS-60 / ELS-64 |
+| WEB13 | Loading/empty/no-match/400/401/403/404/409/500/offline/slow/unknown-write-result states preserve drafts and explain safe next action. Stale search results cannot replace newer results; sign-out invalidates every pending response. | ELS-56 plus all screens / ELS-64 |
+| WEB14 | At 360/768/1440px and zoom, keyboard completes sign-in/search/borrow/return. Dialog names/trap/Escape/return focus, error associations/live status, contrast, target size, bottom-bar focus visibility and reduced motion are verified. Automated checks supplement real manual observations, not certification. | ELS-55/62 / ELS-64 |
+| WEB15 | Clean same-origin production package serves real UI/assets/deep links; API errors remain protected JSON, unknown routes/assets 404, no unsafe shell fallback. Full Java/PostgreSQL, frontend type/component/browser tests and declared performance budgets pass at exact revision. Regenerate notices and source inventory for changed inputs. | ELS-63 / ELS-64 |
+| WEB16 | Each member executes a representative real workflow and provides actual attributed observations; update report/demo/estimates versus confirmed actuals and adopted improvement. Final handoff regenerates the reviewed source candidate and records real submission separately. | ELS-64/65; instructor actions ELS-66 |
+
+ELS-53's current observed evidence is limited to the static prototype's 27 browser checks, screenshots and declared contrast pairs. The above production API/SQL/browser-auth/performance conditions remain future implementation acceptance.

@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Local synthetic design prototype for the university equipment desk">
+  <title>Lend — Staff experience design preview</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to workspace</a>
+  <aside class="prototype-bar" aria-label="Design preview controls">
+    <span><strong>ELS-53 / Design preview</strong><span class="preview-note"> Synthetic data · no backend connection</span></span>
+    <div><label for="preview-state">Screen state</label><select id="preview-state"><option value="ready">Ready</option><option value="loading">Loading</option><option value="empty">Empty</option><option value="error">Error</option><option value="success">Success</option><option value="access">Access required</option></select><button id="preview-signin" type="button">Sign-in screen</button><button id="reset-preview" type="button">Reset preview</button></div>
+  </aside>
+  <div id="app"></div>
+  <dialog id="desk-dialog" aria-labelledby="dialog-title"></dialog>
+  <div id="notification" class="notification" role="status" aria-live="polite"></div>
+</body>
+</html>
