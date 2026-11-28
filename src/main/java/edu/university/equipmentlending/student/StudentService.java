@@ -43,6 +43,8 @@ public class StudentService {
         writes.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
         reads = new TransactionTemplate(transactionManager);
         reads.setReadOnly(true);
+        // Count and page must observe the same PostgreSQL snapshot under concurrent writes.
+        reads.setIsolationLevel(TransactionDefinition.ISOLATION_REPEATABLE_READ);
     }
 
     public Student register(StudentWrite input) {
@@ -58,7 +60,7 @@ public class StudentService {
     public StudentPage search(String rawQuery, String rawPage, String rawSize) {
         String query = rawQuery == null ? "" : rawQuery;
         if (query.length() > 254) throw ApiException.validationFailed();
-        query = query.strip();
+        query = query.trim().strip();
         if (!query.isEmpty() && query.length() < 2) throw ApiException.validationFailed();
         int page = boundedDecimal(rawPage, 0, 0, 10000);
         int size = boundedDecimal(rawSize, 20, 1, 50);
