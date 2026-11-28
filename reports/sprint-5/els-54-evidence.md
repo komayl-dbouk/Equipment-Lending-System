@@ -1,6 +1,6 @@
 # ELS-54 bounded borrower reads: verification record
 
-Source: `origin/main` merge `c3fb8cdb10953156c02379e35cb8c6343db446fc` includes merged ELS-53 PR #29. Implementation build-input commit: `94c8d5dda33e6654dab6f4fd8a12ffd7d61a4f3b`. The notice inventory records that exact revision; the final documentation/inventory commit does not change `src/` or `pom.xml`. Jira ELS-46 is Done. This is a local engineering record, not human approval or CI acceptance.
+Source: `origin/main` merge `c3fb8cdb10953156c02379e35cb8c6343db446fc` includes merged ELS-53 PR #29. Final implementation build-input commit: `6ccbf83f82e844e617d590371014178fceff07ce`. The notice inventory records that exact revision; the final documentation/inventory commit does not change `src/` or `pom.xml`. Jira ELS-46 is Done. This is a local engineering record, not human approval or CI acceptance.
 
 Environment: Windows PowerShell, Java 17.0.21.1, Maven Wrapper 3.9.11, Docker Engine 29.7.2 and isolated `els-tests` PostgreSQL 17.5 on loopback test port 5433. Existing `.env` was preserved; credentials were imported privately by the documented helper. Only synthetic `@els54.example.test` rows were created by the new integration test and removed by its fixture cleanup.
 
@@ -12,12 +12,14 @@ Environment: Windows PowerShell, Java 17.0.21.1, Maven Wrapper 3.9.11, Docker En
 | `python -m json.tool docs/api/openapi.json` | Valid JSON. |
 | Focused `mvnw.cmd -q -Dtest=StudentControllerTest,StudentServiceTest,StrictWriteValidationTest test` | Exit 0. |
 | Focused `mvnw.cmd -q -Pdatabase-test -Dit.test=StudentReadContractIT verify` | After test corrections, exit 0; 3 new PostgreSQL integration tests. |
-| `mvnw.cmd --batch-mode --no-transfer-progress verify` | Exit 0; 200 unit/controller tests, 0 failures/errors/skips. |
-| `mvnw.cmd --batch-mode --no-transfer-progress -Pdatabase-test verify` | Exit 0; 200 unit/controller plus 196 PostgreSQL integration tests, 0 failures/errors/skips. |
+| `mvnw.cmd --batch-mode --no-transfer-progress verify` and final-source `mvnw.cmd -q verify` | Both exit 0; 200 unit/controller tests, 0 failures/errors/skips. |
+| `mvnw.cmd --batch-mode --no-transfer-progress -Pdatabase-test verify` and final-source `mvnw.cmd -q -Pdatabase-test verify` | Both exit 0; 200 unit/controller plus 196 PostgreSQL integration tests, 0 failures/errors/skips. |
 | `python -B tools/release/test_prepare_submission.py` | 10 guard tests passed. |
-| `collect_notices.py --jar target/equipment-lending-system-0.0.1-SNAPSHOT.jar --revision 94c8d5d --output target/release/els54-notices-complete` | 72 exact artifacts inventoried; 116 upstream legal materials have unchanged artifact/material hashes. Material paths were mechanically mapped to their already committed `third-party-licenses/` locations; legal bytes were not edited. |
+| `collect_notices.py --jar target/equipment-lending-system-0.0.1-SNAPSHOT.jar --revision 6ccbf83f82e844e617d590371014178fceff07ce --output target/release/els54-notices-final` | 72 exact artifacts inventoried; 116 upstream legal materials have unchanged artifact/material hashes. Material paths were mechanically mapped to their already committed `third-party-licenses/` locations; legal bytes were not edited. |
 
 The new database test asserts literal `%`, `_` and `!` matches against stored rows, whitespace/case normalization, stable tied-name ID order, complete counts on empty/out-of-range pages, malformed parameters, 50 versus 51 raw IDs, duplicate/missing lookup rows, exact JSON integer tokens at `9007199254740993` and `9223372036854775807`, explicit `/lookup` routing, missing/wrong authentication and unchanged persisted row counts after rejection. It exercises the production repository directly with size 1 and successive offsets against more than one stored row. Source inspection confirms its page SQL has parameterized `LIMIT ? OFFSET ?`, matching count predicates and no Java-side all-row load; lookup uses one parameterized `IN` query with at most 50 validated entries. This is a focused query-bound oracle, not a production latency or query-plan measurement.
+
+Final review correction: the count and page now execute in a repeatable-read, read-only service transaction so concurrent writes cannot split their PostgreSQL snapshot. Search trimming also follows the existing student normalization convention (`trim().strip()`). Both full Maven profiles were rerun successfully after this source change; the notice inventory was regenerated from the resulting JAR and final build-input commit.
 
 ## Failures and corrections
 
