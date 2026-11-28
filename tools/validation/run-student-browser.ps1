@@ -78,6 +78,15 @@ try {
             if ($code -ne 0) { throw "Real browser assertions failed for $config; no passing result is inferred." }
         }
     } finally { Pop-Location }
+    $privateTokens=@($adminPassword,$settings.ELS_DB_PASSWORD,$settings.ELS_TEST_DB_PASSWORD,$settings.ELS_STAFF_PASSWORD,
+      ('Basic '+[Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes("$($settings.ELS_STAFF_USERNAME):$($settings.ELS_STAFF_PASSWORD)"))))
+    $exposed=$false
+    foreach($file in Get-ChildItem -LiteralPath $owned -Filter '*.log' -File){
+        $text=Get-Content -LiteralPath $file.FullName -Raw
+        if($text){foreach($token in $privateTokens){if($text.Contains($token)){$exposed=$true}}}
+    }
+    @{privateValuesFound=$exposed;scope='Task-owned app/test logs; generated credentials and complete Authorization header only'} | ConvertTo-Json | Set-Content (Join-Path $owned privacy.json)
+    if($exposed){throw 'Private credentials found in ignored run logs; do not publish the evidence.'}
     Write-Output "PASS: native PostgreSQL 17.5, isolated browser/test roles, actual authenticated browser/API/SQL checks. Ignored evidence: $owned"
 } finally {
     if ($app) { $app.Refresh(); if (-not $app.HasExited) { Stop-Process -Id $app.Id } }

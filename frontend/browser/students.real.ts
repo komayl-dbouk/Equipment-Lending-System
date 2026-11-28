@@ -1,6 +1,7 @@
 import { test, expect, type Page, type Response as BrowserResponse } from '@playwright/test';
 import { parse, isLosslessNumber } from 'lossless-json';
-import { mkdirSync } from 'node:fs';
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
 import { resolve } from 'node:path';
 import { sql } from './sql';
 
@@ -79,10 +80,19 @@ test('literal searches, tied-name order, exact IDs, pagination boundaries and em
   await expect(page.locator('.students-total')).toContainText('Page 2 of 2'); expect(await page.locator('.student-table tbody tr').count()).toBe(7);
   await search(page, 'els58 tied'); await expect(page.locator('.student-table tbody tr')).toHaveCount(2);
   expect(await page.locator('.student-name').allTextContents()).toEqual(['ELS58 Tied','els58 tied']);
+  const preciseDetail = page.waitForResponse(r => r.url().endsWith(`/api/students/${precise}`));
+  await page.getByRole('button', { name: 'Select borrower ELS58 Tied', exact: true }).click();
+  expect((await studentResponse(await preciseDetail)).id).toBe(precise);
   const detail = page.waitForResponse(r => r.url().endsWith(`/api/students/${maximum}`));
   await page.getByRole('button', { name: 'Select borrower els58 tied', exact: true }).click();
   expect((await studentResponse(await detail)).id).toBe(maximum);
   expect(await page.evaluate(async () => (await import('/src/features/students/selection.ts')).borrowerSelection.snapshot()?.id)).toBe(maximum);
+  await page.getByRole('button', { name: 'Edit els58 tied', exact: true }).click();
+  const edit = page.getByRole('dialog'); await expect(edit.getByLabel('Student name')).toHaveValue('els58 tied');
+  await edit.getByLabel('Student name').fill(' els58 tied '); await edit.getByLabel('Email address').fill(' ELS58.REAL.MAXIMUM@EXAMPLE.TEST ');
+  const exactPut = page.waitForResponse(r => r.request().method() === 'PUT' && r.url().endsWith(`/api/students/${maximum}`));
+  await edit.getByRole('button', { name: 'Save changes', exact: true }).click(); expect((await studentResponse(await exactPut)).id).toBe(maximum);
+  expect(stored(maximum)).toBe(`${maximum}|els58 tied|els58.real.maximum@example.test`);
   await search(page, '50%'); await expect(page.locator('.student-table tbody tr')).toHaveCount(1); await expect(page.getByRole('button', { name: 'Els58 50% item', exact: true })).toBeVisible();
   await search(page, 'er_'); await expect(page.locator('.student-table tbody tr')).toHaveCount(1); await expect(page.getByRole('button', { name: 'Els58 under_score', exact: true })).toBeVisible();
   await search(page, 'els58 tied'); await page.getByLabel('Page number').fill('10001'); await page.getByRole('button', { name: 'Go', exact: true }).click();
@@ -115,7 +125,7 @@ test('duplicate email, raw limits, invalid email and missing records retain draf
   await dialog.getByLabel('Email address').fill('not-an-email'); const invalid = page.waitForResponse(r => r.request().method() === 'POST');
   await dialog.getByRole('button', { name: 'Register student', exact: true }).click(); expect((await invalid).status()).toBe(400); expect(snapshot()).toBe(before);
   await dialog.getByLabel('Student name').fill('Valid'.padEnd(121)); await dialog.getByLabel('Email address').fill('els58.real.valid@example.test');
-  await dialog.getByRole('button', { name: 'Register student', exact: true }).click(); await expect(dialog.getByText('Use at most 120 characters, including spaces.', { exact: true })).toBeVisible(); expect(snapshot()).toBe(before);
+  await dialog.getByRole('button', { name: 'Register student', exact: true }).click(); await expect(dialog.getByLabel('Student name')).toHaveAccessibleDescription('Up to 120 characters, including spaces. Use at most 120 characters, including spaces.'); expect(snapshot()).toBe(before);
   await page.keyboard.press('Escape'); await page.getByRole('button', { name: 'Edit Els58 Existing', exact: true }).click();
   await expect(dialog.getByLabel('Student name')).toHaveValue('Els58 Existing');
   await dialog.getByLabel('Email address').fill(' ELS58.REAL.OTHER@EXAMPLE.TEST ');
@@ -151,6 +161,7 @@ test('exact maximum raw lengths are stored and a missing detail is an explicit u
   const missing = page.waitForResponse(r => r.url().endsWith(`/api/students/${created.id}`));
   await page.getByRole('button', { name, exact: true }).click(); expect((await missing).status()).toBe(404);
   await expect(page.getByRole('heading', { name: 'Borrower details unavailable' })).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Selected borrower' })).toHaveCount(0);
 });
 
 test('a real committed create with a lost response is verified before any second write', async ({ page }) => {
@@ -170,6 +181,31 @@ test('a real committed create with a lost response is verified before any second
   expect(stored(selected!.id)).toBe(`${selected!.id}|Els58 Verified|els58.real.verified@example.test`);
 });
 
+test('real backend responses cannot replace newer searches or refill signed-out private state', async ({ page }) => {
+  seed('Els58 Older', 'els58.real.older@example.test'); seed('Els58 Newer', 'els58.real.newer@example.test'); seed('Els58 Held', 'els58.real.held@example.test');
+  await enter(page); await expect(page.locator('.student-table tbody tr')).toHaveCount(3);
+  let oldReady!: () => void, oldRelease!: () => void, lateReady!: () => void, lateRelease!: () => void;
+  const oldStarted = new Promise<void>(yes => { oldReady = yes; }), oldHeld = new Promise<void>(yes => { oldRelease = yes; });
+  const lateStarted = new Promise<void>(yes => { lateReady = yes; }), lateHeld = new Promise<void>(yes => { lateRelease = yes; });
+  await page.route('**/api/students?*', async route => {
+    const q = new URL(route.request().url()).searchParams.get('q');
+    if (q !== 'older' && q !== 'held') { await route.continue(); return; }
+    const result = await route.fetch(); expect(result.status()).toBe(200);
+    if (q === 'older') { oldReady(); await oldHeld; } else { lateReady(); await lateHeld; }
+    try { await route.fulfill({ response: result }); } catch { /* A superseded browser fetch is intentionally canceled. */ }
+  });
+  const before = snapshot(), input = page.getByLabel('Find a borrower by name or email');
+  await input.fill('older'); await oldStarted; await input.fill('newer'); await expect(page.getByRole('button', { name: 'Els58 Newer', exact: true })).toBeVisible();
+  oldRelease(); await expect(page.getByRole('button', { name: 'Els58 Older', exact: true })).toHaveCount(0);
+  await input.fill('held'); await lateStarted; await page.getByRole('button', { name: 'Sign out', exact: true }).click(); lateRelease();
+  await expect(page.getByRole('heading', { name: 'Sign in', exact: true })).toBeVisible();
+  expect(await page.evaluate(async () => {
+    const { cache } = await import('/src/shared/api/cache.ts'); const { borrowerSelection } = await import('/src/features/students/selection.ts');
+    return { selection: borrowerSelection.snapshot(), cached: cache.get('students:directory:newer:0:20') };
+  })).toEqual({ selection: null, cached: undefined });
+  expect(snapshot()).toBe(before);
+});
+
 test('pending duplicate action rejected by the real backend clears access and writes nothing', async ({ page }) => {
   await enter(page); let writes = 0, started!: () => void, release!: () => void;
   const ready = new Promise<void>(yes => { started = yes; }), hold = new Promise<void>(yes => { release = yes; });
@@ -185,9 +221,14 @@ test('pending duplicate action rejected by the real backend clears access and wr
 
 test('keyboard and 360/768/1440 layouts use actual synthetic server data', async ({ page, browserName }) => {
   seed('Els58 Accessible Borrower', 'els58.real.accessible@example.test');
-  seed('Els58 ' + 'N'.repeat(90), 'els58.real.layout.' + 'a'.repeat(47) + '@' + 'b'.repeat(63) + '.' + 'c'.repeat(63) + '.' + 'd'.repeat(61));
+  seed('Els58 ' + 'N'.repeat(90), 'els58.real.layout.' + 'a'.repeat(46) + '@' + 'b'.repeat(63) + '.' + 'c'.repeat(63) + '.' + 'd'.repeat(61));
   seed('Els58 Second Borrower', 'els58.real.second@example.test'); await enter(page);
   const output = resolve('..','target','els58-layouts'); mkdirSync(output, { recursive: true });
+  writeFileSync(resolve(output,`metadata-${browserName}.json`), JSON.stringify({
+    sourceCommit: execFileSync('git',['-c',`safe.directory=${resolve('..')}`,'rev-parse','HEAD'],{cwd:resolve('..'),encoding:'utf8'}).trim(),
+    browser: browserName, version: page.context().browser()!.version(), postgresql: sql("SELECT current_setting('server_version')"),
+    database: sql('SELECT current_database()'), user: sql('SELECT current_user'), syntheticRows: sql('SELECT count(*) FROM student')
+  }, null, 2));
   for (const width of [360,768,1440]) {
     await page.setViewportSize({ width, height: 900 }); await page.emulateMedia({ reducedMotion: 'reduce' });
     await expect(page.getByRole('button', { name: 'Select borrower Els58 Accessible Borrower' })).toBeVisible();
