@@ -1,6 +1,6 @@
 # Equipment Lending API Contract
 
-This document describes the behavior implemented through ELS-46 for ELS-29, ELS-26, ELS-33,
+This document describes the behavior implemented through ELS-54 for ELS-29, ELS-26, ELS-33,
 ELS-34, ELS-35 and the delivery access boundary. [openapi.json](openapi.json) is the machine-readable companion. The
 requirements remain authoritative for release scope; this contract records what the current
 application actually exposes.
@@ -36,6 +36,8 @@ normalization.
 | Method | Route | Implemented success | Implemented client failures |
 | --- | --- | --- | --- |
 | `POST` | `/api/students` | `201 Student`; relative `Location` header | `400 VALIDATION_FAILED`; `409 DUPLICATE_EMAIL` |
+| `GET` | `/api/students` | `200 StudentPage` | `400 VALIDATION_FAILED` for malformed query |
+| `GET` | `/api/students/lookup` | `200 StudentLookup` | `400 VALIDATION_FAILED` for malformed ID list |
 | `GET` | `/api/students/{id}` | `200 Student` | `400 VALIDATION_FAILED`; `404 STUDENT_NOT_FOUND` |
 | `PUT` | `/api/students/{id}` | `200 Student`; full editable-field replacement | `400 VALIDATION_FAILED`; `404 STUDENT_NOT_FOUND`; `409 DUPLICATE_EMAIL` |
 | `POST` | `/api/equipment` | `201 Equipment` | `400 VALIDATION_FAILED`; `409 DUPLICATE_INVENTORY_CODE` |
@@ -48,7 +50,7 @@ normalization.
 | `GET` | `/api/loans/overdue` | `200 Loan[]` | No defined client-error input |
 
 All operations may return a sanitized `500 INTERNAL_ERROR` for an unexpected failure. There
-is no student list/delete endpoint, direct equipment/loan retrieval endpoint, loan edit/delete
+is no student delete endpoint, direct equipment/loan retrieval endpoint, loan edit/delete
 endpoint or stored availability field.
 
 Every operation in the table may instead return `401 UNAUTHORIZED` with message
@@ -60,6 +62,8 @@ Every operation in the table may instead return `401 UNAUTHORIZED` with message
 | --- | --- |
 | `StudentWrite` | Required `name` string, raw maximum 120; required `email` string, raw maximum 254. Both are trimmed; email is lowercased with `Locale.ROOT`, validated after normalization and unique. |
 | `Student` | Exactly `id`, normalized `name`, normalized `email`. |
+| `StudentPage` | Exactly `items`, `page`, `size`, `totalElements`, `totalPages`; each item is the unchanged three-field Student. |
+| `StudentLookup` | Exactly `items` and `missingIds`, both ascending by numeric ID. |
 | `EquipmentWrite` | Required strings `inventoryCode` (50), `name` (120), `category` (60); optional nullable `description` (1000). Strings are trimmed; inventory code is uppercased with `Locale.ROOT`. Omitted description becomes null on create or replacement update. |
 | `Equipment` | Exactly `id`, normalized editable fields, nullable `description`, and derived boolean `available`. |
 | `LoanWrite` | Required integer `studentId` and `equipmentId`, both positive and within signed 64-bit range; required strict dates `borrowingDate` and `dueDate`; due date must be later. |
@@ -73,6 +77,32 @@ filters are optional and combine with AND. A syntactically valid unmatched filte
 `200 []`; filters do not require the referenced row to exist. The overdue list contains only
 unreturned loans whose due date is strictly before the Beirut-local current date. A loan due
 today and every returned loan are excluded.
+
+## Bounded borrower reads
+
+`GET /api/students` accepts optional `q`, `page` and `size`. Raw `q` is at most 254
+characters; it is stripped before case-insensitive literal substring matching against stored
+name or normalized email. Empty text browses. Nonempty stripped text must contain at least two
+characters. `%`, `_` and the SQL escape character `!` are literal text, not wildcard controls.
+`page` defaults to 0 and accepts only unsigned decimal digits in 0..10000; `size` defaults
+to 20 and accepts only unsigned decimal digits in 1..50. Signs, fractions, nonnumeric text
+and overflow return `400 VALIDATION_FAILED`. Results order by lowercased name then numeric ID.
+The database executes a matching count and a `LIMIT/OFFSET` page read in one read-only service
+transaction. `totalElements` and `totalPages` describe every matching row, even when the
+requested page is empty; zero matches have zero totals.
+
+`GET /api/students/lookup?ids=...` requires 1..50 raw comma-separated positive signed-64-bit
+decimal IDs and at most 1049 raw characters. Empty entries, signs, fractions, zero, overflow
+and missing `ids` return `400 VALIDATION_FAILED`. Bounds are applied before valid IDs are
+deduplicated. One bounded `IN` query returns found Student DTOs, while `missingIds` lists absent
+requested rows. Both arrays use numeric-ID order. Missing rows are not a global 404.
+
+Wire IDs remain JSON integer tokens and Java `long` values. Browser adapters must parse their
+raw JSON losslessly; JavaScript `Number` is not safe for all positive signed-64-bit IDs.
+Existing equipment snapshots provide equipment labels. A visible loan-history page can collect
+its borrower IDs and resolve up to 50 in one lookup, then cache by canonical ID; this does not
+make the existing unbounded loan/equipment arrays server-paginated. Student page totals are
+server totals, unlike client-filtered/page-local equipment or history counts.
 
 ## State, locking and history
 

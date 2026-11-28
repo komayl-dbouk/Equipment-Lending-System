@@ -58,7 +58,7 @@ Motion is feedback, not loading theatre: 160–180ms transform/opacity for hover
 
 ## Architecture and data decisions
 
-[ADR 004](../decisions/004-frontend-delivery-and-browser-access.md) chooses same-origin static React delivery and proposes reviewed ephemeral Basic credentials with required Origin/Fetch Metadata hardening. No current backend browser-security implementation is claimed. [API/component contract](api-and-component-contract.md) fixes additive bounded student search/batch lookup, unchanged legacy DTOs, lossless positive IDs, date-only transport, query/error/cache rules and screen ownership. The canonical existing OpenAPI is not edited to pretend proposed routes exist; ELS-54 implements and updates it after this design is accepted.
+[ADR 004](../decisions/004-frontend-delivery-and-browser-access.md) chooses same-origin static React delivery and proposes reviewed ephemeral Basic credentials with required Origin/Fetch Metadata hardening. No current backend browser-security implementation is claimed. [API/component contract](api-and-component-contract.md) records the ELS-54 bounded student search/batch lookup backend additions, unchanged legacy DTOs, lossless positive IDs, date-only transport, query/error/cache rules and screen ownership. The canonical OpenAPI now documents the implemented student routes; browser integration and security hardening remain separate work.
 
 ## Required implementation sequence and budgets
 

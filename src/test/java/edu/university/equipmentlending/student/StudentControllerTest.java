@@ -14,6 +14,7 @@ import com.fasterxml.jackson.databind.SerializationFeature;
 import edu.university.equipmentlending.shared.error.ApiExceptionHandler;
 import edu.university.equipmentlending.student.persistence.StudentEntity;
 import edu.university.equipmentlending.student.persistence.StudentRepository;
+import edu.university.equipmentlending.student.persistence.StudentReadRepository;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneOffset;
@@ -59,7 +60,7 @@ class StudentControllerTest {
                 .featuresToEnable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)
                 .featuresToDisable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS).build();
         mvc = MockMvcBuilders.standaloneSetup(new StudentController(
-                        new StudentService(repository, validator, transactions)))
+                        new StudentService(repository, mock(StudentReadRepository.class), validator, transactions)))
                 .setControllerAdvice(new ApiExceptionHandler(Clock.fixed(Instant.EPOCH, ZoneOffset.UTC)))
                 .setMessageConverters(new MappingJackson2HttpMessageConverter(mapper))
                 .setValidator(validator).build();

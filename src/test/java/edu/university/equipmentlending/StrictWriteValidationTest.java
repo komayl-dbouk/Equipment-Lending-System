@@ -16,6 +16,7 @@ import edu.university.equipmentlending.shared.error.ApiExceptionHandler;
 import edu.university.equipmentlending.student.StudentController;
 import edu.university.equipmentlending.student.StudentService;
 import edu.university.equipmentlending.student.persistence.StudentRepository;
+import edu.university.equipmentlending.student.persistence.StudentReadRepository;
 import java.time.Clock;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -43,7 +44,7 @@ class StrictWriteValidationTest {
             validator.afterPropertiesSet();
             var mvc = MockMvcBuilders.standaloneSetup(
                             new EquipmentController(new EquipmentService(equipment, loans)),
-                            new StudentController(new StudentService(students, validator, transactions)))
+                            new StudentController(new StudentService(students, mock(StudentReadRepository.class), validator, transactions)))
                     .setControllerAdvice(new ApiExceptionHandler(Clock.systemUTC()))
                     .setValidator(validator).build();
             Map<String, Object> body = new LinkedHashMap<>(feature.equals("students")

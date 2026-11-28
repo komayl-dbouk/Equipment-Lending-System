@@ -11,6 +11,7 @@ import edu.university.equipmentlending.student.dto.Student;
 import edu.university.equipmentlending.student.dto.StudentWrite;
 import edu.university.equipmentlending.student.persistence.StudentEntity;
 import edu.university.equipmentlending.student.persistence.StudentRepository;
+import edu.university.equipmentlending.student.persistence.StudentReadRepository;
 import jakarta.validation.ConstraintViolationException;
 import jakarta.validation.Validation;
 import jakarta.validation.ValidatorFactory;
@@ -44,7 +45,7 @@ class StudentServiceTest {
         transactions = mock(PlatformTransactionManager.class, withSettings().mockMaker(MockMakers.PROXY));
         when(transactions.getTransaction(any())).thenAnswer(call -> new SimpleTransactionStatus());
         validation = Validation.buildDefaultValidatorFactory();
-        service = new StudentService(repository, validation.getValidator(), transactions);
+        service = new StudentService(repository, mock(StudentReadRepository.class), validation.getValidator(), transactions);
     }
 
     @AfterEach

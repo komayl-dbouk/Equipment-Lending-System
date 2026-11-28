@@ -3,7 +3,7 @@
   "info": {
     "title": "University Equipment Lending API",
     "version": "1.0.0",
-    "description": "Implemented API through ELS-46. Examples in this file are illustrative; docs/api/examples.ps1 is executable and captures generated IDs. Raw request string maxima apply before trimming; normalized values must remain valid. Loan dates are strict four-digit ISO calendar dates; overdue uses the injected Asia/Beirut clock. Unknown write properties are rejected. Every documented API operation requires the environment-configured staff Basic credential. Loopback HTTP is for local demonstration only; remote credential transport requires HTTPS outside this application."
+    "description": "Implemented API through ELS-54. Examples in this file are illustrative; docs/api/examples.ps1 is executable and captures generated IDs. Raw request string maxima apply before trimming; normalized values must remain valid. Loan dates are strict four-digit ISO calendar dates; overdue uses the injected Asia/Beirut clock. Unknown write properties are rejected. Every documented API operation requires the environment-configured staff Basic credential. Loopback HTTP is for local demonstration only; remote credential transport requires HTTPS outside this application."
   },
   "servers": [
     {
@@ -37,6 +37,23 @@
   ],
   "paths": {
     "/api/students": {
+      "get": {
+        "operationId": "searchStudents",
+        "tags": ["Students"],
+        "summary": "Browse or search a bounded student page",
+        "description": "Case-insensitive literal substring over normalized name and email. Order by lower(name), then numeric id. Results use PostgreSQL LIMIT/OFFSET and a matching complete count. Empty matches have zero totals; out-of-range pages preserve total metadata. All query errors are 400 VALIDATION_FAILED; access is checked first.",
+        "parameters": [
+          {"name": "q", "in": "query", "schema": {"type": "string", "maxLength": 254}, "description": "Optional raw maximum 254; trim; empty browses. Nonempty normalized text needs at least two characters. Percent, underscore and ! are literal."},
+          {"name": "page", "in": "query", "schema": {"type": "integer", "minimum": 0, "maximum": 10000, "default": 0}, "description": "Unsigned decimal digits only; no sign, fraction or overflow."},
+          {"name": "size", "in": "query", "schema": {"type": "integer", "minimum": 1, "maximum": 50, "default": 20}, "description": "Unsigned decimal digits only; no sign, fraction or overflow."}
+        ],
+        "responses": {
+          "200": {"description": "Matching page and complete total metadata", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/StudentPage"}}}},
+          "400": {"description": "VALIDATION_FAILED", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ApiError"}}}},
+          "401": {"$ref": "#/components/responses/Unauthorized"},
+          "500": {"description": "Unexpected internal failure", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ApiError"}}}}
+        }
+      },
       "post": {
         "operationId": "registerStudent",
         "tags": [
@@ -116,6 +133,23 @@
               }
             }
           }
+        }
+      }
+    },
+    "/api/students/lookup": {
+      "get": {
+        "operationId": "lookupStudents",
+        "tags": ["Students"],
+        "summary": "Resolve a bounded batch of borrower references",
+        "description": "Deduplicates after raw bounds, fetches in one query, and orders both collections by numeric ID. Missing rows are explicit rather than 404.",
+        "parameters": [
+          {"name": "ids", "in": "query", "required": true, "schema": {"type": "string", "maxLength": 1049}, "description": "Comma-separated positive signed-64-bit decimal IDs; 1..50 raw entries, no empty entries, signs, fractions or overflow."}
+        ],
+        "responses": {
+          "200": {"description": "Found and missing references", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/StudentLookup"}}}},
+          "400": {"description": "VALIDATION_FAILED", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ApiError"}}}},
+          "401": {"$ref": "#/components/responses/Unauthorized"},
+          "500": {"description": "Unexpected internal failure", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ApiError"}}}}
         }
       }
     },
@@ -942,6 +976,27 @@
           "id": 1,
           "name": "Test Student One",
           "email": "borrower.one@example.test"
+        }
+      },
+      "StudentPage": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["items", "page", "size", "totalElements", "totalPages"],
+        "properties": {
+          "items": {"type": "array", "items": {"$ref": "#/components/schemas/Student"}},
+          "page": {"type": "integer", "minimum": 0, "maximum": 10000},
+          "size": {"type": "integer", "minimum": 1, "maximum": 50},
+          "totalElements": {"type": "integer", "format": "int64", "minimum": 0},
+          "totalPages": {"type": "integer", "format": "int64", "minimum": 0}
+        }
+      },
+      "StudentLookup": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["items", "missingIds"],
+        "properties": {
+          "items": {"type": "array", "items": {"$ref": "#/components/schemas/Student"}},
+          "missingIds": {"type": "array", "items": {"type": "integer", "format": "int64", "minimum": 1}}
         }
       },
       "EquipmentWrite": {

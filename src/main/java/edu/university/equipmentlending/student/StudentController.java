@@ -1,6 +1,8 @@
 package edu.university.equipmentlending.student;
 
 import edu.university.equipmentlending.student.dto.Student;
+import edu.university.equipmentlending.student.dto.StudentLookup;
+import edu.university.equipmentlending.student.dto.StudentPage;
 import edu.university.equipmentlending.student.dto.StudentWrite;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Positive;
@@ -12,6 +14,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
@@ -20,6 +23,18 @@ public class StudentController {
     private final StudentService service;
 
     public StudentController(StudentService service) { this.service = service; }
+
+    @GetMapping
+    public StudentPage search(@RequestParam(required = false) String q,
+            @RequestParam(required = false) String page,
+            @RequestParam(required = false) String size) {
+        return service.search(q, page, size);
+    }
+
+    @GetMapping("/lookup")
+    public StudentLookup lookup(@RequestParam(required = false) String ids) {
+        return service.lookup(ids);
+    }
 
     @PostMapping
     public ResponseEntity<Student> register(@Valid @RequestBody StudentWrite input) {
