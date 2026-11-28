@@ -1,0 +1,1 @@
+import { Placeholder } from './Placeholder'; export default function Equipment() { return <Placeholder title="Equipment" owner="ELS-58" description="The equipment feature will be connected here after its contract is ready." />; }

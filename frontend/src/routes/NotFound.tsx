@@ -1,0 +1,1 @@
+import { Link } from 'react-router'; export default function NotFound() { return <section className="state-panel"><h1>Page not found</h1><p>The requested workspace route does not exist.</p><Link className="button link-button" to="/overview">Go to overview</Link></section>; }

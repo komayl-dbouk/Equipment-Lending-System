@@ -1,0 +1,1 @@
+import { Placeholder } from './Placeholder'; export default function Students() { return <Placeholder title="Students" owner="ELS-57" description="The student feature will be connected here after its contract is ready." />; }

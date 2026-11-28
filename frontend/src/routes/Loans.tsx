@@ -1,0 +1,1 @@
+import { Placeholder } from './Placeholder'; export default function Loans() { return <Placeholder title="Loans" owner="ELS-59 through ELS-61" description="Lending workflows will be connected here after their contracts are ready." />; }
