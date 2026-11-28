@@ -1,7 +1,7 @@
 {
   "schema": "els-notices-v1",
-  "applicationBuildRevision": "336db47db07d4eb9523403bf08a336c0f7308596",
-  "applicationJarSha256": "df26fce35bea86a02d96255b60a498dbb9ee19c98f386ffca038f6ce940f4195",
+  "applicationBuildRevision": "94c8d5dda33e6654dab6f4fd8a12ffd7d61a4f3b",
+  "applicationJarSha256": "c2c83d2deffc5208e86fdde70b21ec60bf6d45a5c5232d352adc6ea3c7d9680e",
   "buildInputsSha256": {
     "pom.xml": "22fac68237b6b05868f70711a4286f65a2281b75be232f5193d5baf1c97abbfb",
     "src/main/java/edu/university/equipmentlending/EquipmentLendingApplication.java": "d28e4a30dac97b0a5d80689ace58328be831b4f18195eda2abd16701684b9f16",
@@ -37,11 +37,14 @@
     "src/main/java/edu/university/equipmentlending/shared/error/BusinessConflictException.java": "4561654941e061527d8d1a740c426d86c4cf069574fa3f276c760ccc353c18b2",
     "src/main/java/edu/university/equipmentlending/shared/error/ResourceNotFoundException.java": "66ee256f84b7e8fbeb3c21b629fdd50b70a9c55e1366e59a3fbe3476efe3d488",
     "src/main/java/edu/university/equipmentlending/shared/persistence/DatabaseConstraintMatcher.java": "25c3960921e39711c25c513d855c0da485f30094f5331fba972bb4bfd03d1de0",
-    "src/main/java/edu/university/equipmentlending/student/StudentController.java": "7bf86dc0229c82982d67b7ee636c6426d4c3de2a387d09a4b2b4f9f9d37d3fc3",
-    "src/main/java/edu/university/equipmentlending/student/StudentService.java": "61bbea000fcd87d29eb9469550ce20355f87b887a13a23d9c8d4ec9f6d7305d8",
+    "src/main/java/edu/university/equipmentlending/student/StudentController.java": "313f8957717b49a5830e3919128032ef8f49dc2c0750b51c097a337d6ebb2d6d",
+    "src/main/java/edu/university/equipmentlending/student/StudentService.java": "e04eea29bf99a2286aa62176b0e2f2174670a3b78ba38f25047e2f6bcd475790",
     "src/main/java/edu/university/equipmentlending/student/dto/Student.java": "553b6ddf207d75a53a035c6bec8b45194bd629abe6519ed3e6ab5a7701bb65cf",
+    "src/main/java/edu/university/equipmentlending/student/dto/StudentLookup.java": "3724d87cc7de179e0878433a68fd09cb223492ff3a2c0225959ee4977cf47473",
+    "src/main/java/edu/university/equipmentlending/student/dto/StudentPage.java": "562c4007c1a410e2f73d0f64f70ceab8a2363b78d04502f09b76752ebc3fda21",
     "src/main/java/edu/university/equipmentlending/student/dto/StudentWrite.java": "f241f341eb9acbee62d87f6e41b76b8c632b34686d444efcf5e5f4a9270a03e8",
     "src/main/java/edu/university/equipmentlending/student/persistence/StudentEntity.java": "12a93ae72471b744e19f6fa732ec8c8a69db9a81ded177dc4d5e388fadbcb54a",
+    "src/main/java/edu/university/equipmentlending/student/persistence/StudentReadRepository.java": "6b2cdf71f22096a358e413dbaeac319993cd8c475c0ee75ae41ecbd5f20a40f8",
     "src/main/java/edu/university/equipmentlending/student/persistence/StudentRepository.java": "e83e8e89af0bd83a262bba8b16978fa404f54d2faaabd413cb2e5e19bc539df3",
     "src/main/resources/application-database-test.yml": "b3edca0964bb5ecb5d8505987353600cd3e9603f6182d234c72c0e98bc8d4e11",
     "src/main/resources/application.yml": "1056965cf259d66fe7006b9d539b4ef11c6693b92fc13047a0e9de56c39fa7f7",
@@ -49,7 +52,7 @@
     "src/test/java/edu/university/equipmentlending/DatabaseSetupIT.java": "8f267d6ad4605049262376093e8627dfac9bc96cb3d854475e3a2266f5ca1735",
     "src/test/java/edu/university/equipmentlending/DatabaseTestSafetyProcessor.java": "71b64672edf0a5fe8f5c4e65c3acaca14ccc5c394a5f64f7b155bc0ead58314c",
     "src/test/java/edu/university/equipmentlending/DatabaseTestSafetyProcessorTest.java": "9653f98d6b99c64a3b5ccb4773df15379828e0df408793f684bc42cff5a5c25c",
-    "src/test/java/edu/university/equipmentlending/StrictWriteValidationTest.java": "cb09e94d011cb64f585a012831bc49c15545d4871520d37da51ec9403a36ab45",
+    "src/test/java/edu/university/equipmentlending/StrictWriteValidationTest.java": "fa7162bb00740da6a7eae673de83ff69e06629a9f54aa33e2e503efdfab95eda",
     "src/test/java/edu/university/equipmentlending/equipment/EquipmentControllerTest.java": "01037bb9d000f2cb9ee919f41b96b8cc571186b3258b9ab810a1266a779888fa",
     "src/test/java/edu/university/equipmentlending/equipment/EquipmentDesignReviewIT.java": "ce5a463f8eabaeca76fe4858ed4855d0ba5d9d8c15cb38fcb6e45ef343b12b0a",
     "src/test/java/edu/university/equipmentlending/equipment/EquipmentNormalizationTest.java": "bac576c6aaf8e297e90df3f3f4c298dec40585871ca7d20e32ba0eb7efb6ce9e",
@@ -66,9 +69,10 @@
     "src/test/java/edu/university/equipmentlending/shared/config/StaffAccessPropertiesTest.java": "49dab34c2d4083efde916efe0fda65216ad4ab9fb9a7263fabf271f08c43e8ce",
     "src/test/java/edu/university/equipmentlending/shared/config/StaffAccessSecurityIT.java": "0f0fd0606bedb5b465bbc4f39eda0e24b030e88db75dae77bb5b55c722cd7f8c",
     "src/test/java/edu/university/equipmentlending/shared/error/ApiExceptionHandlerTest.java": "5441f969a074912c4c712cbcd2192af7ffbf15f08425352bbe6afbd4f1d514e4",
-    "src/test/java/edu/university/equipmentlending/student/StudentControllerTest.java": "3bf59a8214e6d910b5c09b62ea048c963930dd1e2c1f251a30725f8d8cc3bfaa",
+    "src/test/java/edu/university/equipmentlending/student/StudentControllerTest.java": "8bcea7acca1a6634c9bab32356fd35684098781a8989184452c355e6be130550",
     "src/test/java/edu/university/equipmentlending/student/StudentPersistenceIT.java": "edcfe4f17a4f39865467ac924cce172b27c3d30ad819b74d9bd353c7a65c712d",
-    "src/test/java/edu/university/equipmentlending/student/StudentServiceTest.java": "d407fa3ed57dfbcce2b361506c65389b1ac0b8339935f7f11dd49db4f455473c",
+    "src/test/java/edu/university/equipmentlending/student/StudentReadContractIT.java": "633348da7a2439d31cd303bc7a430701a01976be77d30afe763879da40f1099f",
+    "src/test/java/edu/university/equipmentlending/student/StudentServiceTest.java": "7999a1190b941abc0e2a644a8d92449d6e0202d71e4a6bc661ee4b0671302cfc",
     "src/test/java/edu/university/equipmentlending/support/AuthenticatedMockMvcConfiguration.java": "6a3e06654d52746747e1143799ae5c9d0f94ce5b0faf8493db3a5ec188a75126",
     "src/test/java/elsvalidation/FixedClockConfiguration.java": "93a0cb053d054d03556cf4005fe017a38fae3a451be34649c0d87fff8f99cd17",
     "src/test/resources/META-INF/spring.factories": "772fd509c2e1c4c8ccd34bdeb02b5ffd8e9efe8a9647ce88d1d5868914b915ab"
@@ -2093,7 +2097,15 @@
       "sha256": "4e2fbf6554bc8a4702cdfdd3bef464f423393d784ddbb037216320ce55d5e4e1",
       "scope": "redistributed-source-build-tool",
       "artifactUrl": "https://repo.maven.apache.org/maven2/org/apache/maven/wrapper/maven-wrapper/3.3.4/maven-wrapper-3.3.4.jar",
-      "licenses": [],
+      "licenses": [
+        {
+          "name": "Apache-2.0",
+          "url": "https://www.apache.org/licenses/LICENSE-2.0.txt",
+          "distribution": "repo",
+          "metadataSource": "https://repo.maven.apache.org/maven2/org/apache/apache/35/apache-35.pom",
+          "metadataSha256": "ea297dcd114136e8b8e8b630230d52a76c2fc69f6c5db25d672b1857000728b8"
+        }
+      ],
       "materials": [
         {
           "path": "third-party-licenses/org.apache.maven.wrapper/maven-wrapper/3.3.4/META-INF/LICENSE",
