@@ -1,0 +1,31 @@
+{
+  "card": "ELS-60",
+  "baseRevision": "144890c86780ca3e30ab4c5dbec7bcd101470887",
+  "textHashConvention": "UTF-8 file bytes with CRLF normalized to LF; PNGs use exact bytes",
+  "results": {
+    "frontendTests": 59,
+    "interceptedBrowserTests": 11,
+    "realBrowserTests": 14,
+    "mavenUnitControllerTests": 200,
+    "mavenIntegrationTests": 200,
+    "releaseGuards": 10,
+    "helperGuards": 15
+  },
+  "files": {
+    "frontend/src/features/overview/model.test.ts": "d3afd1ad2d9a68493d3e841965824ced29a19e355d5ef76a1d07f0a1142e53b5",
+    "frontend/src/features/overview/model.ts": "6aa975604b47691fa7219293fed7245b549b0da5c729864f3fc89e11bc978d86",
+    "frontend/src/features/overview/overview.css": "192dd6d1cfd738d8c11619fc0505fabab3ada4ca2cc081206e56625569fbc184",
+    "frontend/src/features/overview/Overview.test.tsx": "e7e6a48e0b9b76f6184e3835156ab418606dfff2e08c82adae13a0bcc8db401a",
+    "frontend/src/features/overview/Overview.tsx": "1c004d48304e3ec939602ac496a865b079f8de063ea448037f87da58098d0abc",
+    "frontend/src/features/overview/useOverview.ts": "4cb307857b3939a2ca438571315be378a1f5b57f9160bcd2eefd78d89ac22b5b",
+    "frontend/src/shared/api/cache.ts": "3abbda5fd8fe4897f1c6f566c23dbf40d9e8d3f0b0a63049695ce1b6d9d7fb36",
+    "frontend/src/routes/Overview.tsx": "8c134ee58c2db9e19b8bd249a4170d2aca7acebeb905369db9bcff7b09069bc7",
+    "frontend/browser/overview-real.spec.ts": "099cae0446ce24ff96a950d04745473797a5f5a7f4b8dff4fd95305cbf0ed848",
+    "reports/sprint-5/els-60-chrome-real-1440.png": "e7600d8f3b8066ac58223b594b1a7afbca4869f30f13fe0d39622e269a353a2f",
+    "reports/sprint-5/els-60-chrome-real-360.png": "50970fa77b443e44a89e69f9624d892fdfa15642c37e250030d2e76e67a5006f",
+    "reports/sprint-5/els-60-chrome-real-768.png": "f271d99f63f2567be8c99f840878c40f466be73843dde722a1e9b43518143f2b",
+    "reports/sprint-5/els-60-firefox-real-1440.png": "29638ab1077ae794cd7ac3c04bfc1b3a0cecb11dcae2da60339deb9af14f5345",
+    "reports/sprint-5/els-60-firefox-real-360.png": "6bde150d1bc83be12751bbbec8cfbf6965daec680a72705da8baa1e27193a30e",
+    "reports/sprint-5/els-60-firefox-real-768.png": "4cf8aef2d82afb6aec02e38cf587505e912bfa459a5400a7eff1f202d150225a"
+  }
+}
