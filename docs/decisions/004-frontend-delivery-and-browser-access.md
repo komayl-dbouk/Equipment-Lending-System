@@ -1,6 +1,6 @@
 # ADR 004 — Staff browser delivery and access
 
-Status: ELS-56 implementation in progress. The browser-origin model is implemented locally and requires exact-head review/CI plus ELS-64 browser acceptance; this is not production acceptance.
+Status: ELS-56 corrections implemented and locally checked against real Chrome/Firefox and isolated PostgreSQL. Exact-head peer review/CI remain the merge gate; ELS-63/64 own production packaging and broader feature acceptance. This is not production acceptance.
 
 ## Context and selected direction
 

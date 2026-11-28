@@ -21,7 +21,7 @@ requests are checked before authentication: Cookie-bearing requests, foreign/nul
 the configured matching Origin plus `Sec-Fetch-Site: same-origin`/`Sec-Fetch-Mode: cors` are
 rejected with sanitized `403 BROWSER_REQUEST_REJECTED`. Metadata-free non-cookie native Basic
 JSON clients remain supported. `ELS_TRUSTED_APP_ORIGIN` configures the explicit local browser
-origin; no forwarded Host or Origin is trusted. CORS remains closed. Basic credentials are encoded, not encrypted: loopback HTTP is only a local
+origin; Compose explicitly forwards that setting. The loopback Vite development proxy preserves browser Origin/Fetch Metadata and forwards only /api to the configured local backend. No forwarded Host or Origin is trusted. CORS remains closed. Basic credentials are encoded, not encrypted: loopback HTTP is only a local
 demonstration boundary. A remote deployment must provide HTTPS before sending the credential;
 this repository does not terminate or verify remote TLS. See the [staff access boundary](../deployment/staff-access.md).
 

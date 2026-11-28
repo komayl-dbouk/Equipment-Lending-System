@@ -71,3 +71,15 @@ test('direct protected and unknown routes require sign-in after a reload', async
   await page.goto('/unknown-route');
   await expect(page.getByRole('heading', { name: 'Sign in', exact: true })).toBeVisible();
 });
+
+for (const width of [360, 768, 1440]) {
+  test(`sign-out is reachable at ${width}px and Back cannot restore access`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await signIn(page);
+    await page.getByRole('link', { name: 'Equipment', exact: true }).click();
+    await page.getByRole('button', { name: 'Sign out', exact: true }).click();
+    await expect(page.getByRole('heading', { name: 'Sign in', exact: true })).toBeVisible();
+    await page.goBack();
+    await expect(page.getByRole('heading', { name: 'Sign in', exact: true })).toBeVisible();
+  });
+}

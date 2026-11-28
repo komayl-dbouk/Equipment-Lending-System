@@ -124,6 +124,33 @@ class StaffAccessSecurityIT {
                 .andExpect(jsonPath("$.code").value("BROWSER_REQUEST_REJECTED"));
     }
 
+    @Test
+    void browserMetadataRejectionsNeverReachPersistence() throws Exception {
+        Integer before = jdbc.queryForObject("SELECT count(*) FROM student", Integer.class);
+        String[][] cases = {
+            {"http://app.example.test", "same-site", "cors"},
+            {"http://app.example.test", "cross-site", "cors"},
+            {null, "same-origin", "cors"},
+            {"http://app.example.test", null, "cors"},
+            {"http://app.example.test", "same-origin", null},
+            {"http://app.example.test", "same-origin", "navigate"},
+            {"http://app.example.test", "same-origin", "no-cors"}
+        };
+        for (String[] headers : cases) {
+            var request = post("/api/students").with(httpBasic(USERNAME, PASSWORD))
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content("{\"name\":\"Must not persist\",\"email\":\"els56.blocked@example.test\"}");
+            if (headers[0] != null) request.header(HttpHeaders.ORIGIN, headers[0]);
+            if (headers[1] != null) request.header("Sec-Fetch-Site", headers[1]);
+            if (headers[2] != null) request.header("Sec-Fetch-Mode", headers[2]);
+            mvc.perform(request).andExpect(status().isForbidden())
+                    .andExpect(jsonPath("$.code").value("BROWSER_REQUEST_REJECTED"))
+                    .andExpect(jsonPath("$.*", hasSize(6)));
+        }
+        org.assertj.core.api.Assertions.assertThat(jdbc.queryForObject("SELECT count(*) FROM student", Integer.class))
+                .isEqualTo(before);
+    }
+
     private static void assertUnauthorized(
             org.springframework.test.web.servlet.ResultActions result, String path) throws Exception {
         result.andExpect(status().isUnauthorized())
