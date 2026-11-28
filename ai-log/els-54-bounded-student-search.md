@@ -8,4 +8,6 @@ AI-assisted output: additive StudentPage/StudentLookup DTOs, controller/service 
 
 Final source review also identified a count/page concurrency gap: a default read-committed transaction could observe different snapshots. The service read template was changed to repeatable read, and both full verification profiles and the exact-source notice collection were rerun.
 
+PR #30 was opened and the named reviewer was requested. Build and test run 46176854743 completed successfully at head `357e9d45a374f9428f4b0fbfefe4c5d6a3cef334`; this evidence-only update requires a new latest-head CI result before treating the PR as fully checked. Jira holds the final CI handoff. No human review is claimed.
+
 Limits: local MockMvc+PostgreSQL proof does not establish browser behavior, production performance, human approval or latest-head CI. Existing browser security remains ELS-56 work. The repository query uses a bounded result but a complete matching count; broad browse can still cost a count scan, so production-scale latency has not been measured. No schema, lending rule, authentication mechanism or UI was changed.

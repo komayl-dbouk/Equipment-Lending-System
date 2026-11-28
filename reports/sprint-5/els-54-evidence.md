@@ -2,6 +2,8 @@
 
 Source: `origin/main` merge `c3fb8cdb10953156c02379e35cb8c6343db446fc` includes merged ELS-53 PR #29. Final implementation build-input commit: `6ccbf83f82e844e617d590371014178fceff07ce`. The notice inventory records that exact revision; the final documentation/inventory commit does not change `src/` or `pom.xml`. Jira ELS-46 is Done. This is a local engineering record, not human approval or CI acceptance.
 
+Review handoff: [PR #30](https://github.com/komayl-dbouk/Equipment-Lending-System/pull/30) opened against main; `MaxHusseinChreif` is requested reviewer. [Build and test run 46176854743](https://github.com/komayl-dbouk/Equipment-Lending-System/actions/runs/46176854743) completed successfully at exact PR head `357e9d45a374f9428f4b0fbfefe4c5d6a3cef334`, including Java/PostgreSQL, release guards/source candidate, Docker package and release acceptance steps. This evidence-only follow-up changes the PR head, so that earlier CI result must not be relabeled as a pass for the new head; Jira records the final head/run after it completes. No human review or merge is claimed.
+
 Environment: Windows PowerShell, Java 17.0.21.1, Maven Wrapper 3.9.11, Docker Engine 29.7.2 and isolated `els-tests` PostgreSQL 17.5 on loopback test port 5433. Existing `.env` was preserved; credentials were imported privately by the documented helper. Only synthetic `@els54.example.test` rows were created by the new integration test and removed by its fixture cleanup.
 
 ## Observed checks
