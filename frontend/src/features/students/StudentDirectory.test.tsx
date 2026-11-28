@@ -154,3 +154,22 @@ test('selection can never be restored by a signed-out caller', () => {
   auth.clear(); borrowerSelection.select({ id: id('9223372036854775807'), name: 'Maximum', email: 'maximum@example.test' });
   expect(borrowerSelection.snapshot()).toBeNull();
 });
+
+test('uncertain registration finding a different existing record never promises to overwrite it', async () => {
+  let writes = 0;
+  const existing = '{"id":9007199254740993,"name":"Existing Student","email":"existing@example.test"}';
+  vi.stubGlobal('fetch', vi.fn().mockImplementation((path: string, options: RequestInit) => {
+    if (options.method === 'POST') { writes++; return Promise.reject(new TypeError('lost response')); }
+    return Promise.resolve(response(path.includes('?') ? page(existing, '1') : existing));
+  }));
+  render(<StudentDirectory />); fireEvent.click(screen.getByRole('button', { name: 'Register student' }));
+  const dialog = screen.getByRole('dialog');
+  fireEvent.change(within(dialog).getByLabelText('Student name'), { target: { value: 'Different Draft Name' } });
+  fireEvent.change(within(dialog).getByLabelText('Email address'), { target: { value: 'existing@example.test' } });
+  fireEvent.click(within(dialog).getByRole('button', { name: 'Register student' }));
+  fireEvent.click(await within(dialog).findByRole('button', { name: 'Verify latest record' }));
+  await within(dialog).findByText('This email is registered with different details. Check the existing student in the directory before choosing another attempt.');
+  expect(within(dialog).queryByText(/replace its current details/)).not.toBeInTheDocument();
+  expect(within(dialog).getByLabelText('Student name')).toHaveValue('Different Draft Name');
+  expect(writes).toBe(1);
+});

@@ -238,6 +238,11 @@ test('keyboard and 360/768/1440 layouts use actual synthetic server data', async
     await page.screenshot({ path: resolve(output,`students-real-${browserName}-${width}.png`), fullPage: true });
     await page.getByLabel('Find a borrower by name or email').fill('');
   }
+  await page.setViewportSize({ width: 360, height: 900 });
+  await page.getByRole('button', { name: `Select borrower Els58 ${'N'.repeat(90)}`, exact: true }).click();
+  await expect(page.getByRole('region', { name: 'Selected borrower' })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await page.screenshot({ path: resolve(output, `students-selected-real-${browserName}-360.png`), fullPage: true });
   const opener = page.getByRole('button', { name: 'Register student', exact: true }); await opener.focus(); await page.keyboard.press('Enter');
   const dialog = page.getByRole('dialog'); await expect(dialog.getByRole('heading')).toBeFocused(); await page.keyboard.press('Tab');
   await expect(dialog.getByLabel('Student name')).toBeFocused(); await page.keyboard.press('Shift+Tab');

@@ -79,7 +79,8 @@ export function StudentEditor({ initial, open, onSaved, onBusy, onRecovery }: Pr
         cache.set(studentKey(current.id), current); onRecovery(false); onSaved(current, true); return;
       }
       setChecked(true);
-      setVerification(current ? 'The latest record differs from your draft. A new save will replace its current details.' :
+      setVerification(current ? initial ? 'The latest record differs from your draft. A new save will replace its current details.' :
+        'This email is registered with different details. Check the existing student in the directory before choosing another attempt.' :
         'No exact record was found on the verified result page. This does not prove the earlier write did not commit. Check the directory before choosing to retry.');
     } catch (error) {
       if (!mounted.current || controller.signal.aborted || generation !== auth.generation()) return;
