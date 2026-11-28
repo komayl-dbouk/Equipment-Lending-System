@@ -1,6 +1,7 @@
 import { defineConfig } from '@playwright/test';
 
-if (!process.env.ELS_REAL_STAFF_USER || !process.env.ELS_REAL_STAFF_PASSWORD || !process.env.ELS_REAL_DB_CONTAINER) {
+if (!process.env.ELS_REAL_STAFF_USER || !process.env.ELS_REAL_STAFF_PASSWORD ||
+    (!process.env.ELS_REAL_DB_CONTAINER && !process.env.ELS_REAL_PSQL)) {
   throw new Error('Provide isolated synthetic backend credentials and database container for real API tests.');
 }
 export default defineConfig({

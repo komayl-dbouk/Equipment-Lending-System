@@ -1,14 +1,9 @@
 import { test, expect, type Page } from '@playwright/test';
-import { execFileSync } from 'node:child_process';
+import { sql } from './sql';
 
 const username = process.env.ELS_REAL_STAFF_USER!;
 const password = process.env.ELS_REAL_STAFF_PASSWORD!;
-const container = process.env.ELS_REAL_DB_CONTAINER!;
-const dbUser = process.env.ELS_REAL_DB_USER!;
 const authorization = 'Basic ' + Buffer.from(`${username}:${password}`, 'utf8').toString('base64');
-function sql(query: string): string {
-  return execFileSync('docker', ['exec', container, 'psql', '-U', dbUser, '-d', 'els_pr32_browser', '-At', '-c', query], { encoding: 'utf8' }).trim();
-}
 function clean() {
   sql("DELETE FROM loan WHERE student_id IN (SELECT id FROM student WHERE email LIKE 'els56.real.%@example.test'); DELETE FROM equipment WHERE inventory_code LIKE 'ELS56REAL%'; DELETE FROM student WHERE email LIKE 'els56.real.%@example.test';");
 }

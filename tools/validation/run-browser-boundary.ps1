@@ -1,7 +1,8 @@
 param(
     [Parameter(Mandatory = $true)][string]$NodeExe,
     [Parameter(Mandatory = $true)][string]$JavaHome,
-    [string]$BrowserCache
+    [string]$BrowserCache,
+    [string]$TestConfig = 'playwright.real.config.ts'
 )
 $ErrorActionPreference = 'Stop'
 $repoRoot = (Resolve-Path (Join-Path $PSScriptRoot '../..')).Path
@@ -58,7 +59,7 @@ try {
     if (-not $healthy) { throw 'Synthetic application did not become healthy.' }
     Push-Location frontend
     try {
-        & $NodeExe node_modules/@playwright/test/cli.js test -c playwright.real.config.ts --reporter=line
+        & $NodeExe node_modules/@playwright/test/cli.js test -c $TestConfig --reporter=line
         if ($LASTEXITCODE -ne 0) { throw 'Real browser/API/SQL assertions failed.' }
     } finally { Pop-Location }
 } finally {
