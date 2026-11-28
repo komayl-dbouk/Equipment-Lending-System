@@ -27,6 +27,7 @@ import org.springframework.test.json.JsonCompareMode;
 @AutoConfigureMockMvc
 class StaffAccessSecurityIT {
     private static final String EMAIL = "els46.authorized@example.test";
+    private static final String BROWSER_EMAIL = "els56.browser@example.test";
 
     @Autowired private MockMvc mvc;
     @Autowired private JdbcTemplate jdbc;
@@ -34,6 +35,7 @@ class StaffAccessSecurityIT {
     @AfterEach
     void cleanFixture() {
         jdbc.update("DELETE FROM student WHERE email = ?", EMAIL);
+        jdbc.update("DELETE FROM student WHERE email = ?", BROWSER_EMAIL);
     }
 
     @Test
@@ -81,6 +83,45 @@ class StaffAccessSecurityIT {
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.name").value("ELS-46 Authorized Student"))
                 .andExpect(jsonPath("$.email").value(EMAIL));
+    }
+
+    @Test
+    void nativeBasicJsonClientWithoutBrowserHeadersRemainsCompatible() throws Exception {
+        mvc.perform(get("/api/equipment").with(httpBasic(USERNAME, PASSWORD)))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    void foreignOrNullBrowserOriginsAreRejectedBeforeAnyWrite() throws Exception {
+        Integer before = jdbc.queryForObject("SELECT count(*) FROM student", Integer.class);
+        for (String origin : new String[] {"https://attacker.example", "null"}) {
+            mvc.perform(post("/api/students").with(httpBasic(USERNAME, PASSWORD))
+                            .header(HttpHeaders.ORIGIN, origin)
+                            .header("Sec-Fetch-Site", "cross-site")
+                            .header("Sec-Fetch-Mode", "cors")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("{\"name\":\"Blocked\",\"email\":\"blocked@example.test\"}"))
+                    .andExpect(status().isForbidden())
+                    .andExpect(jsonPath("$.code").value("BROWSER_REQUEST_REJECTED"))
+                    .andExpect(jsonPath("$.*", hasSize(6)));
+        }
+        org.assertj.core.api.Assertions.assertThat(jdbc.queryForObject("SELECT count(*) FROM student", Integer.class))
+                .isEqualTo(before);
+    }
+
+    @Test
+    void trustedSameOriginBrowserWriteIsAllowedAndCookieBearingRequestsAreRejected() throws Exception {
+        mvc.perform(post("/api/students").with(httpBasic(USERNAME, PASSWORD))
+                        .header(HttpHeaders.ORIGIN, "http://app.example.test")
+                        .header("Sec-Fetch-Site", "same-origin")
+                        .header("Sec-Fetch-Mode", "cors")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"name\":\"ELS 56 Browser\",\"email\":\"els56.browser@example.test\"}"))
+                .andExpect(status().isCreated());
+        mvc.perform(get("/api/equipment").with(httpBasic(USERNAME, PASSWORD))
+                        .header(HttpHeaders.COOKIE, "ambient=not-accepted"))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.code").value("BROWSER_REQUEST_REJECTED"));
     }
 
     private static void assertUnauthorized(

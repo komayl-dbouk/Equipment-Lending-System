@@ -18,6 +18,8 @@ spring:
 app:
   clock-zone: Asia/Beirut
   security:
+    browser:
+      trusted-origin: ${ELS_TRUSTED_APP_ORIGIN:http://127.0.0.1:5173}
     staff:
       username: ${ELS_STAFF_USERNAME:}
       password: ${ELS_STAFF_PASSWORD:}

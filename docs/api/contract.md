@@ -15,9 +15,13 @@ six-field `401 UNAUTHORIZED` body and do not enter a controller. The application
 start when either credential setting is missing or blank. The exact public exception is
 `/actuator/health`, which returns sanitized status without component details.
 
-The server is stateless and does not create a login session or cookie. CSRF protection is not
-used for the present CLI/API delivery, which accepts JSON writes. Stateless Basic authentication
-alone does not prevent browser CSRF; browser delivery requires a coordinated CSRF/origin review. Basic credentials are encoded, not encrypted: loopback HTTP is only a local
+The server is stateless and does not create a login session or cookie. Browser-shaped `/api/**`
+requests are checked before authentication: Cookie-bearing requests, foreign/null Origin,
+`cross-site`/`same-site` Fetch Metadata, navigation/no-cors modes, and unsafe requests without
+the configured matching Origin plus `Sec-Fetch-Site: same-origin`/`Sec-Fetch-Mode: cors` are
+rejected with sanitized `403 BROWSER_REQUEST_REJECTED`. Metadata-free non-cookie native Basic
+JSON clients remain supported. `ELS_TRUSTED_APP_ORIGIN` configures the explicit local browser
+origin; no forwarded Host or Origin is trusted. CORS remains closed. Basic credentials are encoded, not encrypted: loopback HTTP is only a local
 demonstration boundary. A remote deployment must provide HTTPS before sending the credential;
 this repository does not terminate or verify remote TLS. See the [staff access boundary](../deployment/staff-access.md).
 

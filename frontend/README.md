@@ -1,6 +1,6 @@
 # Equipment Lending staff shell
 
-ELS-55 provides a static React/TypeScript staff-shell foundation. It deliberately contains no API client, authentication flow, token storage, feature records, or operational actions. ELS-56 owns sign-in and the shared data boundary; ELS-57 through ELS-61 own feature screens and workflows.
+ELS-55 provided the staff shell; ELS-56 adds a tab-local staff sign-in and the shared API boundary. Credentials are encoded only for explicit `fetch` Authorization headers and remain in a module closure: they are never persisted in browser storage, URLs, props, logs, or build settings. Sign-out cancels owned requests, clears that closure, and returns to `/signin`; it does not revoke the server credential or guarantee browser-memory/cache erasure.
 
 ## Run and verify
 
@@ -21,11 +21,12 @@ Screenshots are visual regression fixtures, not production assets. Playwright ke
 ## Component handoff
 
 - `src/app/AppShell.tsx` owns the desktop sidebar and mobile/tablet bottom navigation.
+- `src/shared/api` owns credential construction, request cancellation, lossless numeric-token parsing, branded IDs, date-only utilities, and safe request errors. Future feature cards must consume this boundary rather than call `fetch` directly.
 - `src/shared/ui` owns reusable button, icon action, field/error, card/data wrapper, badge/live notice, state, and native-dialog components.
 - Route modules are intentionally placeholders. Replace the empty state only when the owning feature card and contract are accepted.
-- IDs returned by future APIs must remain strings: numeric decimal identifiers and calendar-date strings must not be coerced. The future ELS-56 shared client boundary must own fetch, error mapping, cache invalidation, and session-aware requests.
+- IDs returned by APIs remain canonical decimal strings and calendar-date strings remain date-only values; they must not be coerced through JavaScript numbers or instants.
 - `Field` accepts a stable caller ID for error-summary links and merges help/error descriptions. Each `Dialog` has a unique title ID, including when another closed dialog remains mounted. Both button forms disable pending actions. Route boundaries reset on navigation; explicit error retry reloads the current route to clear a rejected lazy-import cache. Future feature owners must account for unsaved drafts before reusing this full-page recovery behavior.
 
 ## Direct dependency inventory
 
-The lockfile is the complete transitive inventory. Direct packages are pinned exactly in `package.json`: React/React DOM 19.3.1 (MIT), React Router 8.5.3 (MIT), Vite 8.4.0 (MIT), plugin-react 6.3.0 (MIT), TypeScript 7.0.2 (Apache-2.0), Vitest 5.1.2 (MIT), Testing Library packages (MIT), jsdom 31.0.1 (MIT), and Playwright 1.65.1 (Apache-2.0). This client inventory is separate from the existing backend notice inventory.
+The lockfile is the complete transitive inventory. Direct packages are pinned exactly in `package.json`, including lossless-json 4.3.4 (MIT) for numeric-token parsing. This client inventory is separate from the existing backend notice inventory.
