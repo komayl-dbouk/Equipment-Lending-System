@@ -65,4 +65,6 @@ Initial component/browser assertions used ambiguous action names and an old pend
 
 ## Limits
 
+The branch was pushed, but the GitHub integration rejected PR creation with 403 `Resource not accessible by integration`. GitHub reported zero workflow runs for pushed head `3acffca`; this is not a passing CI result. The [manual PR handoff](../../docs/reviews/els-58-student-directory-pr.md) supplies the exact first-person title/description, base/head and reviewer. PR creation, reviewer request and exact-head CI remain pending; ELS-58 stays In Progress until publication makes it reviewable. The final pushed head and publication observations are recorded on Jira.
+
 The current GitHub workflow runs Java/PostgreSQL, delivery helpers, source guards, Docker packaging and backend release acceptance. Frontend type/component/browser checks are local proof; this workflow does not run them. Exact-head CI cannot be inferred from dependency CI or local logs. ELS-57/59/63 implementations remain separate; ELS-59 was not started. Production same-origin packaging and instructor-facing ELS-66 actions remain their owning cards. No human approval, merge, effort, meeting or unexecuted test is claimed.
