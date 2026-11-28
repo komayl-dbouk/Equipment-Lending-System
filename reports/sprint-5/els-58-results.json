@@ -1,0 +1,47 @@
+{
+  "card": "ELS-58",
+  "baseCommit": "144890c86780ca3e30ab4c5dbec7bcd101470887",
+  "finalExecutableCommit": "1ec7d1e02ca5a24d93692e9d09a20e1e638fc7b1",
+  "fullBackendAndBoundaryCommit": "37dcb3349046594c500df0e85b28d553a2869f36",
+  "backendInputsUnchanged": true,
+  "environment": {
+    "platform": "Windows",
+    "node": "24.22.3",
+    "java": "17.0.5 JBR",
+    "mavenWrapper": "3.9.11",
+    "postgresql": "17.5 native isolated cluster",
+    "chrome": "158.0.8127.37",
+    "firefox": "159.0"
+  },
+  "checks": {
+    "frontendTests": { "passed": 55, "files": 7 },
+    "frontendTypecheckBuild": "passed",
+    "controlledBrowser": { "passed": 17, "browser": "Chrome" },
+    "standaloneMaven": { "passed": 200, "failures": 0, "errors": 0, "skipped": 0 },
+    "databaseProfile": { "unitControllerPassed": 200, "postgresqlPassed": 200, "failures": 0, "errors": 0, "skipped": 0 },
+    "realSecurityBoundary": { "passed": 10, "browsers": ["Chrome", "Firefox"] },
+    "realStudentsFinal": { "passed": 16, "scenariosPerBrowser": 8, "browsers": ["Chrome", "Firefox"] },
+    "releaseGuardTests": { "passed": 10 },
+    "exactSourceExport": { "acceptedMembers": 458, "archiveSha256": "9cc5586e6941f338fe0f67c64275190d99e429f226047853ee55b3f67f118af3" }
+  },
+  "backendJarSha256": "9a73b8564042db7771bca6d001fb3d27d23854a14e3592b6b3856441097901d5",
+  "finalRealRun": "target/els58-browser/51676dbb324f4f3cb07cfa9e87ad8fed",
+  "fullProfileRun": "target/els58-browser/7b10fa87050148559b85b26f407d43e7",
+  "cleanup": { "ownedAppStopped": true, "ownedPostgresqlStopped": true, "pgdataAbsent": true, "adminPasswordFileAbsent": true, "targetedLogScanPrivateValuesFound": false },
+  "screenshots": {
+    "sourceCommit": "1ec7d1e02ca5a24d93692e9d09a20e1e638fc7b1",
+    "data": "Three synthetic PostgreSQL student rows, including long name and maximum-length email",
+    "widths": [360, 768, 1440],
+    "directoryCapturesInspected": 6,
+    "longSelectionCaptureInspected": "Firefox 360",
+    "replacementBaselines": false
+  },
+  "limits": [
+    "Local Vite proxy to real Spring backend; production packaging remains ELS-63",
+    "Docker health timed out; native isolated PostgreSQL fallback used",
+    "Frontend checks are local; current GitHub workflow covers backend/release checks",
+    "Publication head, PR and exact-head CI observations are recorded on Jira ELS-58",
+    "Scoped interaction/visual observations, not complete accessibility certification",
+    "No ELS-59 implementation, human approval, merge or instructor submission claimed"
+  ]
+}
