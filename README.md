@@ -4,7 +4,7 @@ A RESTful Web API for managing equipment loans at a university, built with **Jav
 
 The system helps university staff maintain an inventory of equipment, record student borrowing and returns, check availability, and track overdue loans.
 
-> **Status:** The staff-managed backend and authenticated Docker delivery passed final technical acceptance. Requirements, quality results and source-scoped evidence are consolidated in the [report](reports/final-report.md); [report review, presentation and release closeout](reports/finalization-checklist.md) remain human delivery gates. Remote deployment requires verified HTTPS; the current demonstration binds to loopback.
+> **Status:** The staff-managed backend, report/rehearsal records and engineering source handoff are accepted. [Instructor-facing submission actions](https://equipment-lending-system.atlassian.net/browse/ELS-66) remain open. The [Sprint 5 frontend blueprint](docs/frontend/README.md) is a design proposal with an interactive synthetic specimen; production browser implementation and acceptance follow its reviewed contract. Remote deployment requires verified HTTPS; the backend demonstration binds to loopback.
 
 The [project proposal](docs/proposal.md), [team plan and Sprint 1 kickoff](docs/team-plan.md), and [initial Jira backlog snapshot](docs/jira-backlog.json) define the delivery plan for the submission deadline. Work is tracked on the [ELS Scrum board](https://equipment-lending-system.atlassian.net/jira/software/c/projects/ELS/boards/34).
 

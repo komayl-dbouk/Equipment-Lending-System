@@ -1,0 +1,15 @@
+{
+  "status": "ELS-53 design proposal for peer review; not an installed production theme",
+  "color": {
+    "ink": "#183432", "muted": "#52655e", "primary": "#086457", "primaryHover": "#064e44",
+    "canvas": "#f3f5f0", "surface": "#ffffff", "soft": "#e9f1eb", "border": "#dce3da",
+    "controlBorder": "#74867c", "overdueText": "#874a0b", "overdueSurface": "#fff2d5",
+    "danger": "#a42a32", "focus": "#086457", "activeText": "#365772", "activeSurface": "#e8eff9"
+  },
+  "typography": {"family": "Segoe UI, system-ui, -apple-system, sans-serif", "bodyPx": 16, "taskLabelMinPx": 14, "secondaryMetadataMinPx": 12, "headingDesktopPx": 42, "headingMobilePx": 30, "lineHeight": 1.5},
+  "spacingPx": [4, 8, 12, 16, 20, 24, 32, 40, 48, 64],
+  "radiiPx": {"control": 8, "button": 9, "card": 18, "dialog": 22},
+  "layout": {"sidebarDesktopPx": 232, "contentMaxPx": 1500, "mobileBottomNavigation": true, "acceptanceWidthsPx": [360, 768, 1440], "targetMinPx": 44},
+  "motion": {"feedbackMs": 160, "routeEnterMs": 180, "dialogMs": 180, "properties": ["opacity", "transform"], "reducedMotion": "Disable nonessential animation, transforms, shimmer and smooth scrolling; retain visible status text.", "artificialDelayMs": 0},
+  "assetPolicy": "System fonts and project-authored SVG icons; no remote font/image requests, unlicensed product photos or icon CDN. This prototype introduces no third-party asset package."
+}
