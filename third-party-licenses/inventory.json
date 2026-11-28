@@ -1,7 +1,7 @@
 {
   "schema": "els-notices-v1",
-  "applicationBuildRevision": "442430417732a6e94ddc2982f2cd3b46113fe3cc",
-  "applicationJarSha256": "6df2d96fccea09c9e8a18ecf760f7ef6b2e1a24c524a434225fc180996e4f66d",
+  "applicationBuildRevision": "b8abc14c250006b1b46bfe2eb9437c861e008a96",
+  "applicationJarSha256": "368d6db3c88faf24b23cc0cbe7a3576a0b28c10aff6b631449a66a6dfeedba22",
   "buildInputsSha256": {
     "pom.xml": "e787847100a4387b106ce897fc3d7aef4675ab7e0d45afc1da80afa5fcb76e6b",
     "src/main/java/edu/university/equipmentlending/EquipmentLendingApplication.java": "d28e4a30dac97b0a5d80689ace58328be831b4f18195eda2abd16701684b9f16",
@@ -69,7 +69,7 @@
     "src/test/java/edu/university/equipmentlending/loan/LoanReturnContractIT.java": "eceeeae3e295c10a4e02f9e8ea80408647ec8135e27fe630f6b020f30610ace4",
     "src/test/java/edu/university/equipmentlending/loan/LoanServiceTest.java": "126db5d19499776ad250199110566c313c9511b9c6261b0d5820d87583a6697a",
     "src/test/java/edu/university/equipmentlending/shared/config/StaffAccessPropertiesTest.java": "49dab34c2d4083efde916efe0fda65216ad4ab9fb9a7263fabf271f08c43e8ce",
-    "src/test/java/edu/university/equipmentlending/shared/config/StaffAccessSecurityIT.java": "04d6e7b53d9e72d19d5289301ad3ffd8e155c283487d3dcba48a85bde0aa40fb",
+    "src/test/java/edu/university/equipmentlending/shared/config/StaffAccessSecurityIT.java": "b0c1ede3fc582ffffb8ea3012e279c6e95f41f1acef2652adc11b38e6dac17da",
     "src/test/java/edu/university/equipmentlending/shared/error/ApiExceptionHandlerTest.java": "5441f969a074912c4c712cbcd2192af7ffbf15f08425352bbe6afbd4f1d514e4",
     "src/test/java/edu/university/equipmentlending/student/StudentControllerTest.java": "8bcea7acca1a6634c9bab32356fd35684098781a8989184452c355e6be130550",
     "src/test/java/edu/university/equipmentlending/student/StudentPersistenceIT.java": "edcfe4f17a4f39865467ac924cce172b27c3d30ad819b74d9bd353c7a65c712d",
