@@ -4,7 +4,7 @@ ELS-55 provides a static React/TypeScript staff-shell foundation. It deliberatel
 
 ## Run and verify
 
-Use Node 22.22+ (Node 26.13.0 was used locally) and `npm.cmd` on PowerShell:
+Use Node 22.22.2+, 24.15+ or 26+ within the supported engine ranges in `package.json`; these match the locked jsdom dependency. The corrections were verified with Node 24.22.3. Use `npm.cmd` on PowerShell:
 
 ```powershell
 cd frontend
@@ -14,7 +14,9 @@ npm.cmd run build
 npm.cmd run browser:test
 ```
 
-`browser:test` uses the locally installed Chromium browser supplied by Playwright. Its screenshots are visual regression fixtures, not production assets.
+`browser:test` defaults to Playwright's Chromium. Install that browser with `npx.cmd playwright install chromium` if it is absent (Linux hosts may also need Playwright's documented system dependencies). To use an already installed supported channel instead, set `$env:ELS_BROWSER_CHANNEL = 'chrome'` or `'msedge'` before the command. The test server uses the same Node executable as Playwright; no workstation-specific executable path is committed. The passing local correction run used installed Chrome, without a browser download.
+
+Screenshots are visual regression fixtures, not production assets. Playwright keeps platform-specific baselines because system fonts/rendering differ. The committed baselines were visually inspected on Windows/Chrome; a different OS must generate and review its own baselines before claiming visual acceptance there. Do not silently update baselines to hide an unexpected regression. Local dev-server deep links are not proof of packaged Spring routing, which belongs to ELS-63.
 
 ## Component handoff
 
@@ -22,6 +24,7 @@ npm.cmd run browser:test
 - `src/shared/ui` owns reusable button, icon action, field/error, card/data wrapper, badge/live notice, state, and native-dialog components.
 - Route modules are intentionally placeholders. Replace the empty state only when the owning feature card and contract are accepted.
 - IDs returned by future APIs must remain strings: numeric decimal identifiers and calendar-date strings must not be coerced. The future ELS-56 shared client boundary must own fetch, error mapping, cache invalidation, and session-aware requests.
+- `Field` accepts a stable caller ID for error-summary links and merges help/error descriptions. Each `Dialog` has a unique title ID, including when another closed dialog remains mounted. Both button forms disable pending actions. Route boundaries reset on navigation; explicit error retry reloads the current route to clear a rejected lazy-import cache. Future feature owners must account for unsaved drafts before reusing this full-page recovery behavior.
 
 ## Direct dependency inventory
 

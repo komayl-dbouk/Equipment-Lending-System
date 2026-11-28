@@ -7,6 +7,6 @@ export function Button({ pending = false, disabled, children, className = '', ..
   </button>;
 }
 
-export function IconButton({ label, children = '•', ...props }: Omit<Props, 'children'> & { label: string; children?: ReactNode }) {
-  return <button {...props} className={`icon-button ${props.className ?? ''}`} aria-label={label} title={label}>{children}</button>;
+export function IconButton({ label, children = '•', pending = false, disabled, className = '', ...props }: Omit<Props, 'children'> & { label: string; children?: ReactNode }) {
+  return <button {...props} disabled={disabled || pending} aria-busy={pending || undefined} className={`icon-button ${className}`} aria-label={label} title={label}>{children}</button>;
 }

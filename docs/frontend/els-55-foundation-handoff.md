@@ -27,4 +27,10 @@ The shell uses the accepted token values in `src/styles.css`: a 232px desktop si
 
 Use `npm.cmd ci`, `npm.cmd run test`, `npm.cmd run build`, and `npm.cmd run browser:test` from `frontend` on PowerShell. The package lock pins direct and transitive client dependencies. Current direct license and version information is in `frontend/README.md`; it is an additive client inventory, not a replacement for the backend `third-party-licenses` inventory.
 
-The Playwright checks use the locally installed Chrome executable, not an external CDN or hosted browser service. Baseline screenshots live in `frontend/browser/shell.spec.ts-snapshots/` and represent synthetic foundation content only.
+The Playwright checks default to bundled Chromium, with optional `ELS_BROWSER_CHANNEL` for installed Chrome/Edge; no fixed workstation path remains. Baseline screenshots live in `frontend/browser/shell.spec.ts-snapshots/` and represent synthetic foundation content only. Existing visual baselines cover Windows/Chrome; other operating systems require their own inspected baselines.
+
+## Review corrections
+
+Each route has its own keyed error boundary; navigating away from a failed lazy route can load a healthy route. Explicit retry reloads the current page so a rejected React lazy import can be attempted again. This recovery currently contains no operational draft; later feature owners must handle draft preservation deliberately.
+
+Dialog title IDs are instance-specific. Icon actions honor pending/disabled state and expose busy state without forwarding a bogus DOM attribute. Fields support explicit IDs and combined help/error descriptions; the example summary now focuses its real input. Mobile navigation labels meet the accepted 14px task-label minimum. Equipment and Students placeholders point to ELS-57 and ELS-58 respectively. New component/browser regressions cover these behavior corrections; final observed results are recorded in the evidence.
