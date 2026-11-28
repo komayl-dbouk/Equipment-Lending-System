@@ -1,0 +1,1 @@
+import { Placeholder } from './Placeholder'; export default function SignIn() { return <Placeholder title="Staff sign-in" owner="ELS-56" description="Authentication is intentionally not implemented in this frontend foundation." />; }
