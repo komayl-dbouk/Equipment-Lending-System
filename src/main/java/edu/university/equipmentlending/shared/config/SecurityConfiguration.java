@@ -1,5 +1,7 @@
 package edu.university.equipmentlending.shared.config;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
+import java.time.Clock;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -13,13 +15,16 @@ import org.springframework.security.crypto.factory.PasswordEncoderFactories;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.provisioning.InMemoryUserDetailsManager;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.www.BasicAuthenticationFilter;
 
 @Configuration(proxyBeanMethods = false)
-@EnableConfigurationProperties(StaffAccessProperties.class)
+@EnableConfigurationProperties({StaffAccessProperties.class, BrowserRequestProtectionProperties.class})
 public class SecurityConfiguration {
     @Bean
     SecurityFilterChain securityFilterChain(HttpSecurity http,
-            StaffAuthenticationEntryPoint authenticationEntryPoint) throws Exception {
+            StaffAuthenticationEntryPoint authenticationEntryPoint,
+            BrowserRequestProtectionProperties browserProperties, ObjectMapper objectMapper,
+            Clock clock) throws Exception {
         return http
                 .csrf(AbstractHttpConfigurer::disable)
                 .sessionManagement(session -> session
@@ -33,6 +38,8 @@ public class SecurityConfiguration {
                 .exceptionHandling(exceptions -> exceptions
                         .authenticationEntryPoint(authenticationEntryPoint))
                 .httpBasic(basic -> basic.authenticationEntryPoint(authenticationEntryPoint))
+                .addFilterBefore(new BrowserRequestProtectionFilter(browserProperties, objectMapper, clock),
+                        BasicAuthenticationFilter.class)
                 .build();
     }
 

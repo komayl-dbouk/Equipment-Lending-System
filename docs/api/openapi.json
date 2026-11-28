@@ -51,6 +51,7 @@
           "200": {"description": "Matching page and complete total metadata", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/StudentPage"}}}},
           "400": {"description": "VALIDATION_FAILED", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ApiError"}}}},
           "401": {"$ref": "#/components/responses/Unauthorized"},
+          "403": {"$ref": "#/components/responses/BrowserRejected"},
           "500": {"description": "Unexpected internal failure", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ApiError"}}}}
         }
       },
@@ -118,7 +119,8 @@
           },
           "401": {
             "$ref": "#/components/responses/Unauthorized"
-          }
+          },
+          "403": {"$ref": "#/components/responses/BrowserRejected"}
         },
         "requestBody": {
           "required": true,
@@ -149,6 +151,7 @@
           "200": {"description": "Found and missing references", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/StudentLookup"}}}},
           "400": {"description": "VALIDATION_FAILED", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ApiError"}}}},
           "401": {"$ref": "#/components/responses/Unauthorized"},
+          "403": {"$ref": "#/components/responses/BrowserRejected"},
           "500": {"description": "Unexpected internal failure", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ApiError"}}}}
         }
       }
@@ -209,7 +212,8 @@
           },
           "401": {
             "$ref": "#/components/responses/Unauthorized"
-          }
+          },
+          "403": {"$ref": "#/components/responses/BrowserRejected"}
         },
         "parameters": [
           {
@@ -290,7 +294,8 @@
           },
           "401": {
             "$ref": "#/components/responses/Unauthorized"
-          }
+          },
+          "403": {"$ref": "#/components/responses/BrowserRejected"}
         },
         "parameters": [
           {
@@ -380,7 +385,8 @@
           },
           "401": {
             "$ref": "#/components/responses/Unauthorized"
-          }
+          },
+          "403": {"$ref": "#/components/responses/BrowserRejected"}
         },
         "requestBody": {
           "required": true,
@@ -452,7 +458,8 @@
           },
           "401": {
             "$ref": "#/components/responses/Unauthorized"
-          }
+          },
+          "403": {"$ref": "#/components/responses/BrowserRejected"}
         },
         "parameters": [
           {
@@ -536,7 +543,8 @@
           },
           "401": {
             "$ref": "#/components/responses/Unauthorized"
-          }
+          },
+          "403": {"$ref": "#/components/responses/BrowserRejected"}
         },
         "parameters": [
           {
@@ -621,7 +629,8 @@
           },
           "401": {
             "$ref": "#/components/responses/Unauthorized"
-          }
+          },
+          "403": {"$ref": "#/components/responses/BrowserRejected"}
         },
         "parameters": [
           {
@@ -699,7 +708,8 @@
           },
           "401": {
             "$ref": "#/components/responses/Unauthorized"
-          }
+          },
+          "403": {"$ref": "#/components/responses/BrowserRejected"}
         },
         "requestBody": {
           "required": true,
@@ -755,7 +765,8 @@
           },
           "401": {
             "$ref": "#/components/responses/Unauthorized"
-          }
+          },
+          "403": {"$ref": "#/components/responses/BrowserRejected"}
         },
         "parameters": [
           {
@@ -844,7 +855,8 @@
           },
           "401": {
             "$ref": "#/components/responses/Unauthorized"
-          }
+          },
+          "403": {"$ref": "#/components/responses/BrowserRejected"}
         },
         "parameters": [
           {
@@ -905,7 +917,8 @@
           },
           "401": {
             "$ref": "#/components/responses/Unauthorized"
-          }
+          },
+          "403": {"$ref": "#/components/responses/BrowserRejected"}
         }
       }
     }
@@ -1220,6 +1233,10 @@
       }
     },
     "responses": {
+      "BrowserRejected": {
+        "description": "BROWSER_REQUEST_REJECTED: protected browser traffic violates the configured Origin/Fetch Metadata or Cookie policy. Native authenticated JSON clients without browser headers remain supported.",
+        "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ApiError"}}}
+      },
       "Unauthorized": {
         "description": "Missing or invalid staff credential; no business processing",
         "headers": {

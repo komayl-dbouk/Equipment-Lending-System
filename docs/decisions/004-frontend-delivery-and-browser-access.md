@@ -1,6 +1,6 @@
 # ADR 004 — Staff browser delivery and access
 
-Status: proposed for the ELS-53 human design review. Owner: Hussein Chreif. Peer reviewer: Komayl Dbouk. User authorization covers preparing this blueprint; it is not a claim that the concrete visual/security proposal has already been approved or implemented.
+Status: ELS-56 corrections implemented and locally checked against real Chrome/Firefox and isolated PostgreSQL. Exact-head peer review/CI remain the merge gate; ELS-63/64 own production packaging and broader feature acceptance. This is not production acceptance.
 
 ## Context and selected direction
 

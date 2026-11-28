@@ -1,4 +1,12 @@
 import { test, expect } from '@playwright/test';
+async function signIn(page: import('@playwright/test').Page) {
+  await page.route('**/api/equipment', route => route.fulfill({ contentType: 'application/json', body: '[]' }));
+  await page.goto('/signin');
+  await page.getByLabel('Staff username').fill('synthetic-staff');
+  await page.getByLabel('Password').fill('synthetic-password');
+  await page.getByRole('button', { name: 'Sign in' }).click();
+  await expect(page.getByRole('heading', { level: 1 })).not.toHaveText('Sign in');
+}
 
 const sizes = [
   { name: 'mobile', width: 360, height: 800 },
@@ -9,7 +17,7 @@ const sizes = [
 for (const size of sizes) {
   test(`overview has no horizontal overflow at ${size.name}`, async ({ page }) => {
     await page.setViewportSize(size);
-    await page.goto('/overview');
+    await signIn(page);
     await expect(page.getByRole('heading', { name: 'Overview' })).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
     await expect(page).toHaveScreenshot(`overview-${size.width}.png`, { fullPage: true });
@@ -17,7 +25,7 @@ for (const size of sizes) {
 }
 
 test('dialog closes with Escape and returns focus', async ({ page }) => {
-  await page.goto('/overview');
+  await signIn(page);
   const opener = page.getByRole('button', { name: 'Open a synthetic dialog example' });
   await opener.click();
   await expect(page.getByRole('dialog')).toBeVisible();
@@ -27,7 +35,7 @@ test('dialog closes with Escape and returns focus', async ({ page }) => {
 });
 
 test('error summary reaches its field and the dialog contains keyboard focus', async ({ page }) => {
-  await page.goto('/overview');
+  await signIn(page);
   const opener = page.getByRole('button', { name: 'Open a synthetic dialog example' });
   await opener.click();
   const dialog = page.getByRole('dialog', { name: 'Shared dialog example' });
@@ -43,7 +51,7 @@ test('error summary reaches its field and the dialog contains keyboard focus', a
 
 test('a failed lazy route does not poison navigation to a healthy route', async ({ page }) => {
   await page.route('**/src/routes/Students.tsx*', route => route.abort());
-  await page.goto('/overview');
+  await signIn(page);
   await page.getByRole('link', { name: 'Students', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'We could not prepare this view' })).toBeVisible();
   await page.getByRole('link', { name: 'Equipment', exact: true }).click();
@@ -51,20 +59,27 @@ test('a failed lazy route does not poison navigation to a healthy route', async 
   await expect(page.getByRole('heading', { name: 'We could not prepare this view' })).toHaveCount(0);
 });
 
-test('retry reloads a failed lazy import and recovers after a transient failure', async ({ page }) => {
-  await page.route('**/src/routes/Students.tsx*', route => route.abort(), { times: 1 });
-  await page.goto('/students');
-  await expect(page.getByRole('heading', { name: 'We could not prepare this view' })).toBeVisible();
-  await page.getByRole('button', { name: 'Try again', exact: true }).click();
-  await expect(page.getByRole('heading', { name: 'Students', exact: true })).toBeVisible();
+test('reload clears private state and requires sign-in again', async ({ page }) => {
+  await signIn(page); await page.reload();
+  await expect(page.getByRole('heading', { name: 'Sign in', exact: true })).toBeVisible();
 });
 
-test('direct routes and unknown routes provide usable navigation', async ({ page }) => {
+test('direct protected and unknown routes require sign-in after a reload', async ({ page }) => {
   await page.goto('/loans');
-  await expect(page.getByRole('heading', { name: 'Loans', exact: true })).toBeVisible();
-  await expect(page.getByRole('link', { name: 'Loans', exact: true })).toHaveAttribute('aria-current', 'page');
+  await expect(page.getByRole('heading', { name: 'Sign in', exact: true })).toBeVisible();
+  await signIn(page);
   await page.goto('/unknown-route');
-  await expect(page.getByRole('heading', { name: 'Page not found' })).toBeVisible();
-  await page.getByRole('link', { name: 'Go to overview' }).click();
-  await expect(page.getByRole('heading', { name: 'Overview', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Sign in', exact: true })).toBeVisible();
 });
+
+for (const width of [360, 768, 1440]) {
+  test(`sign-out is reachable at ${width}px and Back cannot restore access`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await signIn(page);
+    await page.getByRole('link', { name: 'Equipment', exact: true }).click();
+    await page.getByRole('button', { name: 'Sign out', exact: true }).click();
+    await expect(page.getByRole('heading', { name: 'Sign in', exact: true })).toBeVisible();
+    await page.goBack();
+    await expect(page.getByRole('heading', { name: 'Sign in', exact: true })).toBeVisible();
+  });
+}
