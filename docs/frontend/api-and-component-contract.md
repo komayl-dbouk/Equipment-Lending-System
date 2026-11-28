@@ -1,6 +1,6 @@
 # Frontend data, route and component contract
 
-Status: ELS-53 proposal for review. Existing routes below are source-verified; proposed ELS-54 additions do not exist yet. Existing eleven data operations, DTO fields, error bodies, dates, locks and history invariants remain unchanged. See [accepted API](../api/contract.md) and [ADR 004](../decisions/004-frontend-delivery-and-browser-access.md).
+Status: ELS-53 frontend blueprint with ELS-54 student reads implemented in the backend. Existing legacy data operations, DTO fields, error bodies, dates, locks and history invariants remain unchanged. Browser integration and the ADR's proposed browser-security hardening remain separate work. See [accepted API](../api/contract.md) and [ADR 004](../decisions/004-frontend-delivery-and-browser-access.md).
 
 ## Routes and ownership
 
@@ -16,7 +16,7 @@ Status: ELS-53 proposal for review. Existing routes below are source-verified; p
 
 Proposed implementation tree: `frontend/src/app/{router,auth,query-cache}`, `shared/{api,ids,dates,ui,tokens}`, `features/{overview,equipment,students,loans}`. Shared API/ID/date/UI ownership stays with ELS-55/56; feature owners use it, not competing credential/error/cache implementations. Lending service owns business rules; UI does not duplicate repository authority.
 
-## ELS-54 additions: exact proposed wire contract
+## ELS-54 additions: implemented backend wire contract
 
 ### Bounded student directory/search
 
@@ -37,7 +37,7 @@ Exact response: `{ "items": [Student], "page": 0, "size": 20, "totalElements": 6
 
 This avoids one student request per loan row. Fetch at most one batch for the IDs on a visible history page, reuse successful directory/create/update results and cache by canonical ID. Equipment labels come from the existing equipment snapshot. If a reference lookup fails, show “Borrower details unavailable” with retry while retaining trustworthy loan dates/status; never label an ID as a person's name.
 
-No new summary/projection endpoint or migration is assumed. ELS-54 must prove real PostgreSQL bounded queries, ordering/counts, literal wildcards, privacy/auth failures and old endpoint regression, then update the canonical OpenAPI/requirements. If the declared data profile needs additional server pagination/projections, propose it explicitly before expanding the API. This document is not a claim of implemented endpoint acceptance.
+No new summary/projection endpoint or migration was added. The Java/PostgreSQL ELS-54 evidence covers the bounded queries, ordering/counts, literal wildcards, privacy/auth failures and old endpoint regression. Browser integration and its lossless-ID adapter remain ELS-56/64 acceptance work. If the declared data profile needs additional server pagination/projections, propose it explicitly before expanding the API.
 
 ## Lossless positive IDs and date-only values
 

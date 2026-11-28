@@ -70,6 +70,8 @@ All endpoints use the `/api` prefix and exchange JSON data.
 | Method | Endpoint | Description |
 | --- | --- | --- |
 | `POST` | `/api/students` | Register a student. |
+| `GET` | `/api/students` | Browse/search a bounded student page. |
+| `GET` | `/api/students/lookup` | Resolve up to 50 borrower IDs in one request. |
 | `GET` | `/api/students/{id}` | Get a student by ID. |
 | `PUT` | `/api/students/{id}` | Update a student. |
 | `POST` | `/api/equipment` | Add equipment. |
