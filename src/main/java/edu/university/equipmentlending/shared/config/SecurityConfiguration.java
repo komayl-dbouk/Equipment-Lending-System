@@ -16,6 +16,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.provisioning.InMemoryUserDetailsManager;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.www.BasicAuthenticationFilter;
+import org.springframework.http.HttpMethod;
 
 @Configuration(proxyBeanMethods = false)
 @EnableConfigurationProperties({StaffAccessProperties.class, BrowserRequestProtectionProperties.class})
@@ -33,6 +34,8 @@ public class SecurityConfiguration {
                 .logout(AbstractHttpConfigurer::disable)
                 .authorizeHttpRequests(authorize -> authorize
                         .requestMatchers("/actuator/health").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/", "/overview", "/signin", "/equipment", "/students", "/loans", "/index.html", "/assets/**", "/favicon.ico").permitAll()
+                        .requestMatchers(HttpMethod.HEAD, "/", "/overview", "/signin", "/equipment", "/students", "/loans", "/index.html", "/assets/**", "/favicon.ico").permitAll()
                         .requestMatchers("/api/**").hasRole("STAFF")
                         .anyRequest().denyAll())
                 .exceptionHandling(exceptions -> exceptions

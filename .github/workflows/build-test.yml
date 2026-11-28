@@ -49,6 +49,18 @@ jobs:
           cache: maven
       - name: Enable Maven Wrapper
         run: chmod +x mvnw
+      - name: Set up Node and verify frontend
+        uses: actions/setup-node@v5
+        with:
+          node-version: '26.13.0'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Build and test frontend
+        working-directory: frontend
+        run: |
+          npm ci
+          npm run test
+          npm run build
       - name: Build and run unit and PostgreSQL integration tests
         run: ./mvnw --batch-mode --no-transfer-progress -Pdatabase-test verify
       - name: Verify delivery helper safety
@@ -60,6 +72,12 @@ jobs:
           python3 -B tools/release/prepare_submission.py --revision "$GITHUB_SHA" --output target/release/ci-candidate
       - name: Build delivery runtime image
         run: docker build -t els-demo-ci-app .
+      - name: Install browser for packaged same-origin smoke
+        working-directory: frontend
+        run: npx playwright install --with-deps chromium
+      - name: Verify packaged same-origin staff shell
+        shell: pwsh
+        run: ./tools/validation/run-packaged-browser-smoke.ps1 -NodeExe (Get-Command node).Source -Image els-demo-ci-app -Port 18163 -BrowserChannel '' -EvidencePath target/els63-packaged-browser-results.json
       - name: Verify packaged Docker demonstration
         shell: pwsh
         run: ./tools/demo/verify-package.ps1 -ProjectName els-demo-ci -Port 18045 -EvidencePath target/els47-package-results.json
@@ -74,6 +92,7 @@ jobs:
             target/surefire-reports/
             target/failsafe-reports/
             target/els47-package-results.json
+            target/els63-packaged-browser-results.json
             target/els47-acceptance/results.json
             target/release/ci-candidate/
           if-no-files-found: warn
