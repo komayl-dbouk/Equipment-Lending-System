@@ -4,7 +4,7 @@ if (!process.env.ELS_REAL_STAFF_USER || !process.env.ELS_REAL_STAFF_PASSWORD || 
   throw new Error('Provide isolated synthetic backend credentials and database container for real API tests.');
 }
 export default defineConfig({
-  testDir: './browser', testMatch: '**/real-api.spec.ts', workers: 1, retries: 0,
+  testDir: './browser', testMatch: ['**/real-api.spec.ts', '**/overview-real.spec.ts'], workers: 1, retries: 0,
   use: { baseURL: 'http://127.0.0.1:14132', headless: true, trace: 'off', video: 'off' },
   projects: [
     { name: 'chrome-real', use: { browserName: 'chromium', channel: 'chrome' } },

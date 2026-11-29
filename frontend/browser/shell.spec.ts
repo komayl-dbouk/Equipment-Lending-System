@@ -1,6 +1,9 @@
 import { test, expect } from '@playwright/test';
 async function signIn(page: import('@playwright/test').Page) {
+  await page.clock.setFixedTime(new Date('2030-06-15T10:00:00Z'));
   await page.route('**/api/equipment', route => route.fulfill({ contentType: 'application/json', body: '[]' }));
+  await page.route('**/api/loans', route => route.fulfill({ contentType: 'application/json', body: '[]' }));
+  await page.route('**/api/loans/overdue', route => route.fulfill({ contentType: 'application/json', body: '[]' }));
   await page.goto('/signin');
   await page.getByLabel('Staff username').fill('synthetic-staff');
   await page.getByLabel('Password').fill('synthetic-password');
@@ -18,14 +21,14 @@ for (const size of sizes) {
   test(`overview has no horizontal overflow at ${size.name}`, async ({ page }) => {
     await page.setViewportSize(size);
     await signIn(page);
-    await expect(page.getByRole('heading', { name: 'Overview' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Keep good things moving.' })).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
     await expect(page).toHaveScreenshot(`overview-${size.width}.png`, { fullPage: true });
   });
 }
 
 test('dialog closes with Escape and returns focus', async ({ page }) => {
-  await signIn(page);
+  await page.goto('/browser/components.html');
   const opener = page.getByRole('button', { name: 'Open a synthetic dialog example' });
   await opener.click();
   await expect(page.getByRole('dialog')).toBeVisible();
@@ -35,7 +38,7 @@ test('dialog closes with Escape and returns focus', async ({ page }) => {
 });
 
 test('error summary reaches its field and the dialog contains keyboard focus', async ({ page }) => {
-  await signIn(page);
+  await page.goto('/browser/components.html');
   const opener = page.getByRole('button', { name: 'Open a synthetic dialog example' });
   await opener.click();
   const dialog = page.getByRole('dialog', { name: 'Shared dialog example' });

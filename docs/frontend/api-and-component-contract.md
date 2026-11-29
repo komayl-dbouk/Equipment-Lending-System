@@ -1,6 +1,6 @@
 # Frontend data, route and component contract
 
-Status: ELS-53 frontend blueprint with ELS-54 student reads implemented in the backend. Existing legacy data operations, DTO fields, error bodies, dates, locks and history invariants remain unchanged. Browser integration and the ADR's proposed browser-security hardening remain separate work. See [accepted API](../api/contract.md) and [ADR 004](../decisions/004-frontend-delivery-and-browser-access.md).
+Status: ELS-53 frontend blueprint with ELS-54 student reads implemented in the backend. Existing legacy data operations, DTO fields, error bodies, dates, locks and history invariants remain unchanged. The shared browser/security boundary is merged through ELS-56; production packaging and broader integrated acceptance remain ELS-63/64. See [accepted API](../api/contract.md) and [ADR 004](../decisions/004-frontend-delivery-and-browser-access.md).
 
 ## Routes and ownership
 
@@ -8,7 +8,7 @@ Status: ELS-53 frontend blueprint with ELS-54 student reads implemented in the b
 | --- | --- | --- |
 | `/signin`, AuthProvider, credential closure | Chalhoub / ELS-56 | Existing protected GET validates ephemeral Basic; no invented login/session endpoint; full clear/cancellation on sign-out/401. |
 | AppShell, navigation, components/tokens | Chalhoub / ELS-55 | Responsive sidebar/bottom navigation, route guard, focus, dialogs, input/error/badge/live-region conventions; no feature-owned ad hoc fetch client. |
-| `/overview` | Chreif / ELS-60 | Available = count of full equipment snapshot with available=true; on-loan = count of full loan snapshot with returnDate=null; overdue = `/api/loans/overdue` length. Partial/failed snapshots show unavailable states, never zero or invented trends. |
+| `/overview` | Chreif / ELS-60 | Available = count of full equipment snapshot with available=true; on-loan = count of full loan snapshot with returnDate=null; overdue = `/api/loans/overdue` length. Partial/failed snapshots show unavailable states, never zero or invented trends. ELS-60 refreshes on visible polling/focus, invalidation and Beirut midnight; sources and filtered links are detailed in els-60-overview-handoff.md. |
 | `/equipment` | Komayl / ELS-57 | Existing GET/POST/PUT/DELETE equipment. Search/category/page controls are explicitly local over the loaded full snapshot; preserve server availability flags, no invented server pagination/search. |
 | `/students` | Mostafa / ELS-58 | Proposed bounded GET search plus existing create/get-by-ID/update. No student deletion. |
 | `/loans` with state/studentId/equipmentId query | Mostafa / ELS-59; Komayl / ELS-61 | Existing loan create/return/list/overdue. A state tab is local filtering unless a documented server operation supports it. Student/equipment filters retain AND semantics. No loan edit/delete or unsupported detail route. |
