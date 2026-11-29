@@ -69,7 +69,7 @@ function Get-ElsDemoContext {
     Assert-ElsDemoProject $ProjectName
     $compose = Get-ElsComposeConfig $ProjectName $EnvFile
     $config = $compose.Config
-    $ports = @($config.services.app.ports)
+    $ports = @($config.services.frontend.ports)
     if ($ports.Count -ne 1 -or $ports[0].host_ip -ne '127.0.0.1' -or [int]$ports[0].target -ne 8080) { throw 'Expected one loopback-only application port.' }
     $port = [int]$ports[0].published
     if ($BaseUrl) {
@@ -79,16 +79,24 @@ function Get-ElsDemoContext {
             $uri.UserInfo -or $uri.Query -or $uri.Fragment) { throw 'BaseUrl must match this demo project loopback port.' }
     }
     if (@($config.services.postgres.ports | Where-Object { $null -ne $_ }).Count -gt 0) { throw 'Demo PostgreSQL must not publish a host port.' }
+    if (@($config.services.app.ports | Where-Object { $null -ne $_ }).Count -gt 0) { throw 'Demo backend must not publish a host port.' }
+    $frontendIds = @(Invoke-ElsDocker -Arguments ($compose.Arguments + @('ps', '-q', 'frontend')))
     $appIds = @(Invoke-ElsDocker -Arguments ($compose.Arguments + @('ps', '-q', 'app')))
     $dbIds = @(Invoke-ElsDocker -Arguments ($compose.Arguments + @('ps', '-q', 'postgres')))
-    if ($appIds.Count -ne 1 -or $dbIds.Count -ne 1) { throw 'Start exactly one app and database for this demo first.' }
+    if ($frontendIds.Count -ne 1 -or $appIds.Count -ne 1 -or $dbIds.Count -ne 1) { throw 'Start exactly one frontend, backend and database for this demo first.' }
+    $frontend = @((Invoke-ElsDocker -Arguments @('inspect', $frontendIds[0])) | ConvertFrom-Json)[0]
     $app = @((Invoke-ElsDocker -Arguments @('inspect', $appIds[0])) | ConvertFrom-Json)[0]
     $db = @((Invoke-ElsDocker -Arguments @('inspect', $dbIds[0])) | ConvertFrom-Json)[0]
     Assert-ElsContainerOwner $app $ProjectName 'app'
+    Assert-ElsContainerOwner $frontend $ProjectName 'frontend'
     Assert-ElsContainerOwner $db $ProjectName 'postgres'
-    $binding = @($app.NetworkSettings.Ports.'8080/tcp')
+    $binding = @($frontend.NetworkSettings.Ports.'8080/tcp')
     if ($binding.Count -ne 1 -or $binding[0].HostIp -ne '127.0.0.1' -or [int]$binding[0].HostPort -ne $port) { throw 'Running application binding differs from demo config.' }
     foreach ($property in $db.NetworkSettings.Ports.PSObject.Properties) { if ($null -ne $property.Value) { throw 'Running PostgreSQL publishes a port.' } }
+    foreach ($property in $app.NetworkSettings.Ports.PSObject.Properties) { if ($null -ne $property.Value) { throw 'Running backend publishes a port.' } }
+    $liveProxy = (Invoke-ElsDocker -Arguments @('exec', $frontendIds[0], 'cat', '/etc/nginx/nginx.conf')) -join "`n"
+    $expectedProxy = Get-Content -LiteralPath (Join-Path $script:ElsRepoRoot 'frontend/nginx.conf') -Raw
+    if ($liveProxy.Replace("`r`n", "`n").Trim() -cne $expectedProxy.Replace("`r`n", "`n").Trim()) { throw 'Running frontend proxy differs from this checkout; no request was attempted.' }
     $dbName = [string]$config.services.postgres.environment.POSTGRES_DB
     $dbUser = [string]$config.services.postgres.environment.POSTGRES_USER
     $appEnv = @{}

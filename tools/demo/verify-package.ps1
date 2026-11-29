@@ -78,6 +78,15 @@ try {
     if ($before -ne '1|2|2' -or $after -ne $before) { throw 'Seed/rerun changed unexpected persisted state.' }
     $user = Invoke-ElsDocker -Arguments @('exec', (Invoke-ElsDocker -Arguments ($compose.Arguments + @('ps', '-q', 'app'))), 'id', '-u')
     if ([string]$user -eq '0') { throw 'Application container runs as root.' }
+    $frontendId = Invoke-ElsDocker -Arguments ($compose.Arguments + @('ps', '-q', 'frontend'))
+    $frontendUser = Invoke-ElsDocker -Arguments @('exec', $frontendId, 'id', '-u')
+    if ([string]$frontendUser -eq '0') { throw 'Frontend container runs as root.' }
+    Invoke-ElsDocker -Arguments ($compose.Arguments + @('up', '-d', '--force-recreate', 'app')) | Out-Null
+    & "$PSScriptRoot/wait-for-health.ps1" -BaseUrl "http://127.0.0.1:$Port" -TimeoutSeconds 60
+    $contextAfterRestart = Get-ElsDemoContext $ProjectName $privateFile ''
+    if ($contextAfterRestart.DatabaseId -ne $context.DatabaseId -or
+        (Invoke-ElsDocker -Arguments ($compose.Arguments + @('ps', '-q', 'frontend'))) -ne $frontendId -or
+        (Invoke-ElsDocker -Arguments ($psql + @($countSql))) -ne $before) { throw 'Backend replacement changed frontend identity or persisted data.' }
     Invoke-ElsDocker -Arguments ($psql + @("UPDATE student SET name='Changed synthetic fixture';")) | Out-Null
     $rejected = $false
     try { & "$PSScriptRoot/seed-demo.ps1" -ProjectName $ProjectName -EnvFile $privateFile }
@@ -95,11 +104,16 @@ try {
         if ($LASTEXITCODE -ne 0) { throw 'Cannot identify the tested source.' }
         $appId = Invoke-ElsDocker -Arguments ($compose.Arguments + @('ps', '-q', 'app'))
         $imageId = Invoke-ElsDocker -Arguments @('inspect', '--format', '{{.Image}}', $appId)
+        $runtimeJar = [string](Invoke-ElsDocker -Arguments @('exec', $appId, 'sha256sum', '/app/app.jar'))
+        if ($runtimeJar -notmatch '^([a-f0-9]{64})\s+/app/app.jar$') { throw 'Cannot identify the actual backend runtime JAR.' }
+        $runtimeJarHash = $Matches[1]
         $packageEvidence = [ordered]@{
-            card = 'ELS-47'; sourceCommit = [string]$source; status = 'passed'
-            jarSha256 = (Get-FileHash -LiteralPath (Join-Path $script:ElsRepoRoot 'target/equipment-lending-system-0.0.1-SNAPSHOT.jar') -Algorithm SHA256).Hash.ToLowerInvariant()
+            card = 'ELS-68'; sourceCommit = [string]$source; status = 'passed'
+            jarSha256 = $runtimeJarHash
+            verificationJarSha256 = (Get-FileHash -LiteralPath (Join-Path $script:ElsRepoRoot 'target/equipment-lending-system-0.0.1-SNAPSHOT.jar') -Algorithm SHA256).Hash.ToLowerInvariant()
             runtimeImageId = [string]$imageId; databaseIdentity = $context.DatabaseId
-            assertions = @('public health', 'missing/wrong read and write rejected', 'independent unchanged SQL counts', 'authenticated seed and read-only rerun', 'checkpoint secrecy', 'production application log privacy', 'non-root process', 'loopback application/internal PostgreSQL', 'target/fixture drift rejection', 'reset/reseed counts 1|2|2')
+            frontendImageId = [string](Invoke-ElsDocker -Arguments @('inspect', '--format', '{{.Image}}', (Invoke-ElsDocker -Arguments ($compose.Arguments + @('ps', '-q', 'frontend')))))
+            assertions = @('public proxied health', 'missing/wrong read and write rejected', 'independent unchanged SQL counts', 'authenticated seed and read-only rerun', 'checkpoint secrecy', 'production application log privacy', 'non-root frontend and backend', 'loopback frontend/internal backend and PostgreSQL', 'backend replacement preserves frontend and persisted data', 'target/fixture drift rejection', 'reset/reseed counts 1|2|2')
         }
     }
     Write-Output 'PASS: real container build, missing/invalid access with no writes, authorized workflow, production log privacy, non-root/loopback/identity, seed/rerun, drift rejection and reset/reseed.'

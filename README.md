@@ -105,7 +105,7 @@ The planned deliverables are the Spring Boot source code, relational data model,
 
 ## Local setup
 
-The delivery package uses Java 17, Spring Boot 3.5.16, Maven Wrapper 3.9.11 and PostgreSQL 17.5. Follow [Local setup and verification](docs/deployment/local-setup.md) to build a local Docker image, run the loopback-only application/database pair, seed synthetic data and validate the lending workflow. Credentials are supplied only through environment variables; `.env.example` contains placeholders, not usable secrets.
+The delivery package uses Java 17, Spring Boot 3.5.16, Maven Wrapper 3.9.11 and PostgreSQL 17.5. Follow [Local setup and verification](docs/deployment/local-setup.md) to build separate frontend/backend Docker images, run the loopback-only three-service deployment, seed synthetic data and validate the lending workflow. Credentials are supplied only through environment variables; `.env.example` contains placeholders, not usable secrets.
 
 For student requests, replacement-update examples and database-free test commands, see the [API contract](docs/api/contract.md) and [ELS-29 verification evidence](docs/testing/els-29-student-management.md). PostgreSQL tests run through the existing `database-test` profile; local unit/controller checks do not need a database.
 
@@ -116,7 +116,7 @@ The [report](reports/final-report.md) contains the reference-practice traceabili
 
 ## Complete staff web application
 
-The Docker image now serves the React/TypeScript staff interface and Spring API together. Open `http://127.0.0.1:8080/signin` with the configured private staff credential; keep ELS_TRUSTED_APP_ORIGIN aligned with the exact browser URL. There is no second production server. See the [same-origin build/run guide](docs/frontend/els-63-same-origin-release.md) and [staff user guide](docs/frontend/els-67-user-guide.md).
+Docker Compose runs three services: `frontend` (React assets and Nginx reverse proxy), `app` (Spring Boot API) and `postgres`. The root `Dockerfile` builds only the backend; `frontend/Dockerfile` builds only the frontend. Only the frontend publishes a loopback port. It forwards API and health requests to the internal backend, preserving one browser origin and the existing staff protections. Open `http://127.0.0.1:8080/signin` with the private staff credential; keep ELS_TRUSTED_APP_ORIGIN aligned with the exact browser URL. See the [separate-container guide](docs/deployment/separate-containers.md) and [staff user guide](docs/frontend/els-67-user-guide.md).
 
 Overview, equipment/student management and the lending desk use real authenticated data. Borrowing has a review/confirmation step, history-safe returns and explicit uncertain-write verification. Overdue/history preserve server AND filters and date rules. Keyboard/reduced-motion and small-screen layouts are supported.
 

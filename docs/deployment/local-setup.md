@@ -2,7 +2,7 @@
 
 ## Scope and prerequisites
 
-This runbook packages the Spring Boot backend with PostgreSQL 17.5 for a local demonstration. It uses Java 17, Maven Wrapper 3.9.11, Spring Boot 3.5.16, Docker Desktop and Docker Compose. Every business request requires the private staff Basic credential. Keep the application on the loopback boundary described below; remote credential transport requires separately configured and verified HTTPS.
+This runbook launches separate React/Nginx frontend, Spring Boot backend and PostgreSQL 17.5 containers. See [the split deployment guide](separate-containers.md) for the build and proxy architecture. It uses Java 17, Maven Wrapper 3.9.11, Spring Boot 3.5.16, Docker Desktop and Docker Compose. Every business request requires the private staff Basic credential. Keep the application on the loopback boundary described below; remote credential transport requires separately configured and verified HTTPS.
 
 Use a clean tracked checkout. Do not copy another working tree: in particular, do not carry `.env`, `target`, `.git`, Docker volumes, credentials or `Subject/` into the checkout or Docker build context.
 
@@ -39,7 +39,7 @@ The application and test databases are separate. Never set `ELS_TEST_DB_URL` to 
 
 ## Start the packaged demonstration
 
-Use a fresh, task-owned Compose project name beginning with `els-demo-`. Run the Maven verification above before Docker: it creates the exact delivery JAR. Docker then copies only that JAR into a Java 17 runtime image, avoiding a second build with a different Maven environment. `.dockerignore` excludes credentials, Git data, `Subject/` and generated output except the one required packaged JAR. The image runs as a non-root `spring` user.
+Use a task-owned Compose project name beginning with `els-demo-`. Compose builds the root backend Dockerfile with Maven/Java and the frontend Dockerfile with Node/Nginx. The frontend build stays out of the backend JAR. Separate allowlisted contexts exclude private/generated/test material. Both application runtimes run as non-root users. Existing named database data is retained during an ordinary upgrade.
 
 ```powershell
 $demoProject = 'els-demo-local'
@@ -48,7 +48,7 @@ if ($LASTEXITCODE -ne 0) { throw 'Demo startup failed; do not seed another appli
 powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\demo\wait-for-health.ps1 -BaseUrl http://localhost:8080
 ```
 
-Only the application is published, at `127.0.0.1:<ELS_APP_PORT>` (default `8080`). PostgreSQL has no host port and is reachable only by the application on the Compose network. Compose waits for PostgreSQL, while `wait-for-health.ps1` retries the real HTTP health endpoint until it reports `UP`, with cancellation bounded by its overall timeout even for a stalled response; together these are the local readiness condition. If port 8080 is occupied, choose an unused local value for `ELS_APP_PORT` in `.env` and use that port in every URL below.
+Only the frontend is published, at `127.0.0.1:<ELS_APP_PORT>` (default `8080`). PostgreSQL has no host port and is reachable on the internal Compose network. The backend also has no host port; the frontend proxies API/health traffic to it. Compose waits for PostgreSQL and frontend health through the real backend, while `wait-for-health.ps1` retries the real HTTP health endpoint until it reports `UP`, with cancellation bounded by its overall timeout even for a stalled response; together these are the local readiness condition. If port 8080 is occupied, choose an unused local value for `ELS_APP_PORT` in `.env` and use that port in every URL below.
 
 Flyway owns the empty delivery schema and runs at application start. Hibernate validates the schema; it does not create or update it. Inspect startup status without exposing secrets:
 

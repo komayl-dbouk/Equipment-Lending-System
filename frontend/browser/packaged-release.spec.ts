@@ -47,6 +47,22 @@ test('a real same-origin sign-in reaches the protected JSON API', async ({ page 
   expect(headers.authorization).toBe('Basic ' + Buffer.from(`${username}:${password}`, 'utf8').toString('base64'));
 });
 
+test('the frontend proxy preserves rejection metadata and API errors without writing', async ({ request }) => {
+  const authorization = 'Basic ' + Buffer.from(`${username}:${password}`, 'utf8').toString('base64');
+  const before = await (await request.get('/api/equipment', { headers: { Authorization: authorization } })).json();
+  for (const extra of [
+    { Origin: 'https://foreign.example.test', 'Sec-Fetch-Site': 'cross-site', 'Sec-Fetch-Mode': 'cors' },
+    { Cookie: 'untrusted=value' }
+  ]) {
+    const rejected = await request.post('/api/equipment', { headers: { Authorization: authorization, ...extra }, data: { inventoryCode: 'ELS68-REJECTED', name: 'Rejected synthetic item', category: 'Test', description: null } });
+    expect(rejected.status()).toBe(403);
+    expect(rejected.headers()['content-type']).toContain('application/json');
+    expect((await rejected.json()).code).toBe('BROWSER_REQUEST_REJECTED');
+  }
+  const after = await (await request.get('/api/equipment', { headers: { Authorization: authorization } })).json();
+  expect(after).toEqual(before);
+});
+
 
 test('same-origin writes persist, API errors stay JSON, and assets stay bounded', async ({ page, request }) => {
   await page.goto('/signin');

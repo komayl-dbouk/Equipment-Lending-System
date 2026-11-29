@@ -2,6 +2,7 @@
 param(
     [Parameter(Mandatory = $true)][string]$NodeExe,
     [string]$Image = 'els63-package-test',
+    [string]$FrontendImage = 'els68-frontend-test',
     [ValidateRange(1024, 65535)][int]$Port = 18163,
     [string]$BrowserChannel = 'chrome',
     [string]$EvidencePath,
@@ -16,6 +17,7 @@ $run = "els63-package-$PID"
 $network = "$run-net"
 $database = "$run-db"
 $application = "$run-app"
+$frontend = "$run-frontend"
 $phase = 'image check'
 $dbPassword = [guid]::NewGuid().ToString('N')
 $staffPassword = [guid]::NewGuid().ToString('N')
@@ -37,6 +39,8 @@ foreach ($name in $settings.Keys) {
 try {
     docker image inspect $Image *> $null
     if ($LASTEXITCODE -ne 0) { throw "Required packaged image '$Image' is unavailable." }
+    docker image inspect $FrontendImage *> $null
+    if ($LASTEXITCODE -ne 0) { throw "Required frontend image '$FrontendImage' is unavailable." }
     $phase = 'network and database startup'
     docker network create $network *> $null
     if ($LASTEXITCODE -ne 0) { throw 'Could not create the owned smoke-test network.' }
@@ -51,11 +55,13 @@ try {
     }
     if ($LASTEXITCODE -ne 0) { throw 'Owned PostgreSQL did not become ready.' }
     $phase = 'packaged application startup'
-    docker run -d --name $application --network $network -p "127.0.0.1:$Port`:8080" `
+    docker run -d --name $application --network $network --network-alias app `
         -e ELS_DB_URL=jdbc:postgresql://postgres:5432/els63_smoke -e ELS_DB_USERNAME=els63_app -e "ELS_DB_PASSWORD=$dbPassword" `
         -e ELS_STAFF_USERNAME=$($settings.ELS_PACKAGED_STAFF_USER) -e "ELS_STAFF_PASSWORD=$staffPassword" `
         -e "ELS_TRUSTED_APP_ORIGIN=$($settings.ELS_PACKAGED_BASE_URL)" $Image *> $null
     if ($LASTEXITCODE -ne 0) { throw 'Could not start the packaged application container.' }
+    docker run -d --name $frontend --network $network -p "127.0.0.1:$Port`:8080" $FrontendImage *> $null
+    if ($LASTEXITCODE -ne 0) { throw 'Could not start the frontend proxy container.' }
     $phase = 'packaged application readiness'
     $ready = $false
     for ($attempt = 0; $attempt -lt 120; $attempt++) {
@@ -93,7 +99,7 @@ try {
         $parent = Split-Path -Parent $destination
         New-Item -ItemType Directory -Force $parent | Out-Null
         [IO.File]::WriteAllText($destination, (@{
-            card = 'ELS-63'; status = 'passed'; image = $Image; auditOnly = [bool]$AuditOnly; testFilter = $Grep
+            card = 'ELS-68'; status = 'passed'; image = $Image; frontendImage = $FrontendImage; auditOnly = [bool]$AuditOnly; testFilter = $Grep
             assertions = if ($AuditOnly) { @('Lighthouse audit only; browser suite was not executed in this invocation') } else { @('allowlisted shell routes and assets', 'unknown route rejected', 'unauthenticated JSON API challenge', 'real same-origin staff sign-in', 'same-origin persisted equipment CRUD', 'JSON API and missing-asset 404s', 'shell no-store and immutable fingerprinted assets', 'initial JavaScript gzip budget', 'packaged lending and persisted-state acceptance in Chrome/Firefox') }
         } | ConvertTo-Json -Depth 3), [Text.UTF8Encoding]::new($false))
     }
@@ -105,14 +111,15 @@ try {
         New-Item -ItemType Directory -Force $parent | Out-Null
         if ($phase -eq 'packaged application readiness') {
             docker logs $application 2>&1 | Set-Content -LiteralPath ($destination + '.app.log') -Encoding utf8
+            docker logs $frontend 2>&1 | Set-Content -LiteralPath ($destination + '.frontend.log') -Encoding utf8
         }
         [IO.File]::WriteAllText($destination, (@{
-            card = 'ELS-63'; status = 'failed'; phase = $phase; failureType = $_.Exception.GetType().Name
+            card = 'ELS-68'; status = 'failed'; phase = $phase; failureType = $_.Exception.GetType().Name
         } | ConvertTo-Json), [Text.UTF8Encoding]::new($false))
     }
     throw
 } finally {
-    docker rm -f $application $database *> $null
+    docker rm -f $frontend $application $database *> $null
     docker network rm $network *> $null
     foreach ($name in $old.Keys) { [Environment]::SetEnvironmentVariable($name, $old[$name], 'Process') }
 }

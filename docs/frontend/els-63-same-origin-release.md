@@ -1,6 +1,6 @@
 # Same-origin staff release
 
-Owner: Hussein Chalhoub. Human reviewer: Mostafa Younes. The Docker build installs the pinned frontend lockfile, builds the SPA and packages its distribution into the existing Spring Boot JAR. One non-root JRE container serves UI and API. No Vite process is needed in production.
+Original ELS-63 owner: Hussein Chalhoub. Human reviewer: Mostafa Younes. That increment packaged the SPA into the Spring JAR. ELS-68 supersedes that packaging with separate frontend/backend Dockerfiles and containers; use the [current deployment guide](../deployment/separate-containers.md). The single browser origin and API protections below are preserved. No Vite process is needed in production.
 
 ## Clean checkout
 
@@ -23,7 +23,7 @@ Open `http://127.0.0.1:8080/signin` and enter the configured staff credentials. 
 
 GET/HEAD for the explicit shell routes forward to index.html. API failures never fall through to HTML; protected requests remain staff-only. Unknown routes are denied. A missing asset stays a 404. Index/shell responses use no-store; content-hashed `/assets/` resources use public immutable one-year caching. No private API response inherits that static asset policy.
 
-The inspected Docker context contains only required frontend production source/build metadata, Java main source and Maven build inputs. It excludes frontend unit/browser fixtures, node_modules, generated output, environment files, logs, Subject and Java test sources. Tests still run from the checkout in CI before the delivery image is built.
+The separate inspected Docker contexts contain only frontend production source/build metadata or Java main source/Maven build inputs, respectively. It excludes frontend unit/browser fixtures, node_modules, generated output, environment files, logs, Subject and Java test sources. Tests still run from the checkout in CI before the delivery image is built.
 
 ## Verification and size
 

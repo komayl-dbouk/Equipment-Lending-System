@@ -1,6 +1,6 @@
 # Staff web guide
 
-Open the same-origin application `/signin` using the private staff credential. The credential remains in the signed-in tab. Reload/new tabs require sign-in; Sign out removes private access and selection. Use the exact configured browser origin. The Docker/PowerShell clean-checkout commands are in the ELS-63 runbook.
+Open the same-origin application `/signin` using the private staff credential. The credential remains in the signed-in tab. Reload/new tabs require sign-in; Sign out removes private access and selection. Use the exact configured browser origin. The current Docker/PowerShell commands and separate frontend/backend architecture are in [the deployment guide](../deployment/separate-containers.md).
 
 ## Daily lending
 
