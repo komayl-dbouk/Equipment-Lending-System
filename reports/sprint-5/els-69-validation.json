@@ -25,7 +25,12 @@
     "additionalChromeNormalScans": 96,
     "frontendTests": 84,
     "unitControllerTests": 200,
-    "postgresqlIntegrationTests": 201
+    "postgresqlIntegrationTests": 201,
+    "repeatedTwoEngineCases": 12,
+    "repeatEachPerEngine": 3,
+    "repeatedTwoEngineNormalScans": 72,
+    "helperTests": 17,
+    "sourceGuardTests": 10
   },
   "normalAuditSamples": {
     "chrome": {
@@ -281,6 +286,18 @@
   },
   "inputSha256": {
     "frontend/browser/lending-release.spec.ts": "d15b80943b4e426361f6ba72deba0948c66656c70bfaafe6b813141e7d6ec4d1",
-    "frontend/browser/workspace-readiness.ts": "874b1450b09023c95c5dc864a5527f359b6caaffd260d07a488712ff4cbdaadc"
+    "frontend/browser/workspace-readiness.ts": "874b1450b09023c95c5dc864a5527f359b6caaffd260d07a488712ff4cbdaadc",
+    ".github/workflows/build-test.yml": "87772b77492c174fb0dda9db7617cce4da784e6f86281410c149e9163bbee0f3",
+    "tools/validation/run-packaged-browser-smoke.ps1": "aa1feb8e2ba594f7d1772f70dc3d5585110464355b6cabd122f64f0b7f3c4b96"
+  },
+  "repeatedCheckResult": {
+    "image": "els68-backend",
+    "assertions": "Filtered packaged browser checks only; inspect testFilter, repeatEach and the runner log",
+    "status": "passed",
+    "auditOnly": false,
+    "card": "ELS-68",
+    "testFilter": "workspace readiness|packaged screens pass",
+    "repeatEach": 3,
+    "frontendImage": "els68-frontend"
   }
 }
