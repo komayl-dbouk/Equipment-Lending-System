@@ -113,8 +113,11 @@ test('native JSON remains compatible and real same-site/cross-site/null-origin a
     expect(sql('SELECT count(*) FROM student')).toBe(before);
   }
   await page.goto('http://127.0.0.1:14133');
+  await page.evaluate(() => { const frame = document.createElement('iframe'); frame.sandbox.add('allow-scripts', 'allow-forms'); frame.srcdoc = '<form method="POST" action="http://127.0.0.1:14132/api/students"><input name="name" value="Blocked"></form>'; document.body.append(frame); });
+  const form = page.frameLocator('iframe').locator('form');
+  await form.waitFor();
   const nullOrigin = page.waitForResponse(r => r.url().endsWith('/api/students'));
-  await page.evaluate(() => { const frame = document.createElement('iframe'); frame.sandbox.add('allow-scripts', 'allow-forms'); frame.srcdoc = '<form method="POST" action="http://127.0.0.1:14132/api/students"><input name="name" value="Blocked"></form><script>document.forms[0].submit()<\/script>'; document.body.append(frame); });
+  await form.evaluate(element => (element as HTMLFormElement).submit());
   const rejected = await nullOrigin;
   expect(rejected.status()).toBe(403);
   expect((await rejected.request().allHeaders()).origin).toBe('null');

@@ -65,7 +65,7 @@ function controllerFor(signal?: AbortSignal) {
   return { controller, release: () => { signal?.removeEventListener('abort', cancel); auth.release(controller); } };
 }
 async function exchange<T>(method: string, path: string, validate: (value: unknown) => T,
-    controller: AbortController, generation: number, payload?: string): Promise<T> {
+    controller: AbortController, generation: number, payload?: string, expectedStatus?: number): Promise<T> {
   ensureCurrent(generation, controller);
   const header = auth.authorization();
   if (!header) throw failure(401, 'UNAUTHORIZED', 'Sign in to continue.');
@@ -91,6 +91,7 @@ async function exchange<T>(method: string, path: string, validate: (value: unkno
     }
     ensureCurrent(generation, controller);
     if (!response.ok) throw apiError(response.status, parsed);
+    if (expectedStatus !== undefined && response.status !== expectedStatus) throw failure(response.status, 'INVALID_RESPONSE', 'The server returned an unexpected response.');
     try { return validate(parsed); }
     catch { throw failure(response.status, 'INVALID_RESPONSE', 'The server returned an unexpected response.'); }
   } catch (error) {
@@ -144,7 +145,7 @@ export function serializeMutation(payload: unknown): string {
   throw failure(0, 'INVALID_PAYLOAD', 'Provide a valid JSON request body.');
 }
 export async function apiMutate<T>(method: 'POST' | 'PUT' | 'DELETE', path: string, payload: unknown,
-    validate: (value: unknown) => T, options: { mutationKey?: string; invalidate: readonly string[]; signal?: AbortSignal }): Promise<T> {
+    validate: (value: unknown) => T, options: { mutationKey?: string; invalidate: readonly string[]; signal?: AbortSignal; expectedStatus?: number }): Promise<T> {
   apiPath(path);
   const key = `${auth.generation()}:${options.mutationKey ?? `${method}:${path}`}`;
   if (options.signal?.aborted) throw abort();
@@ -159,7 +160,7 @@ export async function apiMutate<T>(method: 'POST' | 'PUT' | 'DELETE', path: stri
   ensureCurrent(generation, controller);
   mutations.add(key);
   try {
-    const value = await exchange(method, path, validate, controller, generation, body);
+    const value = await exchange(method, path, validate, controller, generation, body, options.expectedStatus);
     cache.invalidate(invalidation);
     return value;
   } catch (error) {

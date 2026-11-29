@@ -1,7 +1,8 @@
 param(
     [Parameter(Mandatory = $true)][string]$NodeExe,
     [Parameter(Mandatory = $true)][string]$JavaHome,
-    [string]$BrowserCache
+    [string]$BrowserCache,
+    [string]$Grep
 )
 $ErrorActionPreference = 'Stop'
 $repoRoot = (Resolve-Path (Join-Path $PSScriptRoot '../..')).Path
@@ -48,9 +49,9 @@ try {
         -WindowStyle Hidden -PassThru -RedirectStandardOutput (Join-Path $output 'app.log') `
         -RedirectStandardError (Join-Path $output 'app-error.log')
     $healthy = $false
-    for ($attempt = 0; $attempt -lt 60; $attempt++) {
+    for ($attempt = 0; $attempt -lt 120; $attempt++) {
         try {
-            $response = Invoke-WebRequest -Uri 'http://127.0.0.1:18132/actuator/health' -TimeoutSec 2
+            $response = Invoke-WebRequest -Uri 'http://127.0.0.1:18132/actuator/health' -UseBasicParsing -TimeoutSec 2
             if ($response.StatusCode -eq 200) { $healthy = $true; break }
         } catch {}
         Start-Sleep -Seconds 1
@@ -58,7 +59,9 @@ try {
     if (-not $healthy) { throw 'Synthetic application did not become healthy.' }
     Push-Location frontend
     try {
-        & $NodeExe node_modules/@playwright/test/cli.js test -c playwright.real.config.ts --reporter=line
+        $browserArgs = @('node_modules/@playwright/test/cli.js', 'test', '-c', 'playwright.real.config.ts', '--reporter=line')
+        if ($Grep) { $browserArgs += @('--grep', $Grep) }
+        & $NodeExe @browserArgs
         if ($LASTEXITCODE -ne 0) { throw 'Real browser/API/SQL assertions failed.' }
     } finally { Pop-Location }
 } finally {
