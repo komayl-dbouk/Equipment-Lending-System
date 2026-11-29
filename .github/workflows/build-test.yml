@@ -83,6 +83,9 @@ jobs:
       - name: Verify packaged same-origin staff shell
         shell: pwsh
         run: ./tools/validation/run-packaged-browser-smoke.ps1 -NodeExe (Get-Command node).Source -Image els-demo-ci-app -FrontendImage els-demo-ci-frontend -Port 18163 -BrowserChannel '' -EvidencePath target/els63-packaged-browser-results.json
+      - name: Repeat workspace readiness and accessibility checks
+        shell: pwsh
+        run: ./tools/validation/run-packaged-browser-smoke.ps1 -NodeExe (Get-Command node).Source -Image els-demo-ci-app -FrontendImage els-demo-ci-frontend -Port 18169 -BrowserChannel '' -Grep 'workspace readiness|packaged screens pass' -RepeatEach 3 -EvidencePath target/els69-repeated-browser-results.json
       - name: Verify packaged Docker demonstration
         shell: pwsh
         run: ./tools/demo/verify-package.ps1 -ProjectName els-demo-ci -Port 18045 -EvidencePath target/els47-package-results.json
@@ -98,6 +101,8 @@ jobs:
             target/failsafe-reports/
             target/els47-package-results.json
             target/els63-packaged-browser-results.json
+            target/els69-repeated-browser-results.json
+            target/els69-repeated-browser-results.json.log
             target/els47-acceptance/results.json
             target/release/ci-candidate/
           if-no-files-found: warn

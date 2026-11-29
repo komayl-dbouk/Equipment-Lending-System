@@ -2,6 +2,7 @@ import { test, expect, type Page } from '@playwright/test';
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { waitForWorkspace } from './workspace-readiness';
 
 const base = process.env.ELS_PACKAGED_BASE_URL!, username = process.env.ELS_PACKAGED_STAFF_USER!, password = process.env.ELS_PACKAGED_STAFF_PASSWORD!;
 const db = process.env.ELS_PACKAGED_DB_CONTAINER!, dbUser = process.env.ELS_PACKAGED_DB_USER!, dbName = process.env.ELS_PACKAGED_DB_NAME!;
@@ -119,6 +120,37 @@ test('overdue boundary, exact references and unknown AND-filter history remain a
   expect(sql("SELECT count(*) FROM loan WHERE student_id=9223372036854775807")).toBe('3');
 });
 
+test('workspace readiness rejects the old overview until equipment navigation commits', async ({ page }) => {
+  seed(); sql(`INSERT INTO loan(student_id,equipment_id,borrowing_date,due_date) SELECT s.id,e.id,'${day(-1)}','${day(1)}' FROM student s,equipment e WHERE s.email='els67.borrower@example.test' AND e.inventory_code='ELS67-CAMERA';`);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await enter(page);
+  await expect(page.getByRole('region', { name: 'Recent loans', exact: true })).toContainText('Els67 Camera');
+  await page.evaluate(() => {
+    const link = document.querySelector<HTMLAnchorElement>('.sidebar-nav a[href="/equipment"]')!;
+    const hold = (event: MouseEvent) => { event.preventDefault(); event.stopImmediatePropagation(); };
+    link.addEventListener('click', hold, true);
+    (window as unknown as { releaseEquipmentNavigation: () => void }).releaseEquipmentNavigation = () => {
+      link.removeEventListener('click', hold, true); link.click();
+    };
+  });
+  await page.getByRole('link', { name: 'Equipment', exact: true }).click();
+  try {
+    await expect(page.getByRole('heading', { level: 1, name: 'Keep good things moving.', exact: true })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Els67 Camera', exact: true })).toBeVisible();
+    await expect(waitForWorkspace(page, 'Equipment', 250)).rejects.toThrow();
+  } finally { await page.evaluate(() => (window as unknown as { releaseEquipmentNavigation: () => void }).releaseEquipmentNavigation()); }
+  await waitForWorkspace(page, 'Equipment');
+  await page.addScriptTag({ path: resolve('..', 'target', 'audit', 'node_modules', 'axe-core', 'axe.min.js') });
+  const contrast = () => page.evaluate(async () => {
+    const result = await (window as unknown as { axe: { run: (root: Document, options: unknown) => Promise<{ violations: { id: string; nodes: { target: string[] }[] }[] }> } }).axe.run(document, { runOnly: { type: 'rule', values: ['color-contrast'] } });
+    return result.violations.map(value => ({ id: value.id, targets: value.nodes.map(node => node.target) }));
+  });
+  const fault = await page.addStyleTag({ content: '.sidebar .nav-link { color:#ffffff!important; background:#eeeeee!important; }' });
+  try { expect((await contrast()).some(value => value.id === 'color-contrast' && value.targets.some(target => target.some(selector => selector.includes('.sidebar-nav'))))).toBe(true); }
+  finally { await fault.evaluate(element => element.remove()); }
+  expect(await contrast()).toEqual([]);
+});
+
 test('packaged screens pass scoped axe, keyboard, responsive and reduced-motion checks', async ({ page }, info) => {
   test.setTimeout(180_000); seed(); sql(`INSERT INTO loan(student_id,equipment_id,borrowing_date,due_date) SELECT s.id,e.id,'${day(-1)}','${day(1)}' FROM student s,equipment e WHERE s.email='els67.borrower@example.test' AND e.inventory_code='ELS67-CAMERA';`); await enter(page);
   const output = resolve('..', 'target', 'els67-browser'); mkdirSync(output, { recursive: true });
@@ -129,7 +161,7 @@ test('packaged screens pass scoped axe, keyboard, responsive and reduced-motion 
     await page.setViewportSize({ width, height: 900 }); await page.emulateMedia({ reducedMotion: 'reduce' });
     for (const name of ['Overview', 'Equipment', 'Students', 'Loans']) {
       await page.getByRole('link', { name, exact: true }).click();
-      await expect(page.locator('main h1')).toBeVisible();
+      await waitForWorkspace(page, name);
       if (name === 'Overview') await expect(page.getByRole('region', { name: 'Recent loans', exact: true })).toContainText('Els67 Borrower');
       if (name === 'Students') await expect(page.getByRole('button', { name: 'Els67 Borrower', exact: true })).toBeVisible();
       if (name === 'Equipment') await expect(page.getByRole('heading', { name: 'Els67 Camera', exact: true })).toBeVisible();
@@ -137,9 +169,11 @@ test('packaged screens pass scoped axe, keyboard, responsive and reduced-motion 
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
       await page.addScriptTag({ path: resolve('..', 'target', 'audit', 'node_modules', 'axe-core', 'axe.min.js') });
       const audit = await page.evaluate(async () => {
-        const result = await (window as unknown as { axe: { run: (root: Document, options: unknown) => Promise<{ violations: { id: string; impact: string; nodes: { target: string[] }[] }[]; passes: unknown[] }> } }).axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'] } });
-        return { violations: result.violations.map(value => ({ id: value.id, impact: value.impact, targets: value.nodes.map(node => node.target) })), passedRules: result.passes.length };
+        const routeBefore = location.pathname, headingBefore = document.querySelector('main h1')?.textContent;
+        const result = await (window as unknown as { axe: { run: (root: Document, options: unknown) => Promise<{ violations: { id: string; impact: string; nodes: { target: string[]; failureSummary?: string; any: { id: string; data: unknown }[] }[] }[]; passes: unknown[] }> } }).axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'] } });
+        return { routeBefore, routeAfter: location.pathname, headingBefore, headingAfter: document.querySelector('main h1')?.textContent, violations: result.violations.map(value => ({ id: value.id, impact: value.impact, nodes: value.nodes.map(node => ({ target: node.target, failureSummary: node.failureSummary, checks: node.any.map(check => ({ id: check.id, data: check.data })) })) })), passedRules: result.passes.length };
       });
+      expect(audit.routeAfter).toBe(audit.routeBefore); expect(audit.headingAfter).toBe(audit.headingBefore);
       results.push({ screen: name, width, ...audit }); expect(audit.violations, `${name} at ${width}px`).toEqual([]);
       await page.screenshot({ path: resolve(output, `${name.toLowerCase()}-${width}-${info.project.name}.png`), fullPage: true });
       if (name === 'Loans') expect(await page.locator('.loan-desk').evaluate(element => getComputedStyle(element).animationName)).toBe('none');

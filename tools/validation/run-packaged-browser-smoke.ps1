@@ -8,7 +8,8 @@ param(
     [string]$EvidencePath,
     [string]$AuditScript,
     [switch]$AuditOnly,
-    [string]$Grep
+    [string]$Grep,
+    [ValidateRange(1, 10)][int]$RepeatEach = 1
 )
 
 $ErrorActionPreference = 'Stop'
@@ -78,6 +79,7 @@ try {
         $ErrorActionPreference = 'Continue'
         $browserArgs = @('node_modules/@playwright/test/cli.js', 'test', '-c', 'playwright.packaged.config.ts', '--reporter=line')
         if ($Grep) { $browserArgs += @('--grep', $Grep) }
+        if ($RepeatEach -gt 1) { $browserArgs += @('--repeat-each', [string]$RepeatEach) }
         $playwrightOutput = & $NodeExe @browserArgs 2>&1
         $playwrightExitCode = $LASTEXITCODE
         $ErrorActionPreference = $previousErrorActionPreference
@@ -99,8 +101,8 @@ try {
         $parent = Split-Path -Parent $destination
         New-Item -ItemType Directory -Force $parent | Out-Null
         [IO.File]::WriteAllText($destination, (@{
-            card = 'ELS-68'; status = 'passed'; image = $Image; frontendImage = $FrontendImage; auditOnly = [bool]$AuditOnly; testFilter = $Grep
-            assertions = if ($AuditOnly) { @('Lighthouse audit only; browser suite was not executed in this invocation') } else { @('allowlisted shell routes and assets', 'unknown route rejected', 'unauthenticated JSON API challenge', 'real same-origin staff sign-in', 'same-origin persisted equipment CRUD', 'JSON API and missing-asset 404s', 'shell no-store and immutable fingerprinted assets', 'initial JavaScript gzip budget', 'packaged lending and persisted-state acceptance in Chrome/Firefox') }
+            card = 'ELS-68'; status = 'passed'; image = $Image; frontendImage = $FrontendImage; auditOnly = [bool]$AuditOnly; testFilter = $Grep; repeatEach = $RepeatEach
+            assertions = if ($AuditOnly) { @('Lighthouse audit only; browser suite was not executed in this invocation') } elseif ($Grep) { @('Filtered packaged browser checks only; inspect testFilter, repeatEach and the runner log') } else { @('allowlisted shell routes and assets', 'unknown route rejected', 'unauthenticated JSON API challenge', 'real same-origin staff sign-in', 'same-origin persisted equipment CRUD', 'JSON API and missing-asset 404s', 'shell no-store and immutable fingerprinted assets', 'initial JavaScript gzip budget', 'packaged lending and persisted-state acceptance in Chrome/Firefox') }
         } | ConvertTo-Json -Depth 3), [Text.UTF8Encoding]::new($false))
     }
     Write-Output 'PASS: requested packaged browser/audit phase completed; inspect its scoped result record.'
@@ -114,7 +116,7 @@ try {
             docker logs $frontend 2>&1 | Set-Content -LiteralPath ($destination + '.frontend.log') -Encoding utf8
         }
         [IO.File]::WriteAllText($destination, (@{
-            card = 'ELS-68'; status = 'failed'; phase = $phase; failureType = $_.Exception.GetType().Name
+            card = 'ELS-68'; status = 'failed'; phase = $phase; failureType = $_.Exception.GetType().Name; testFilter = $Grep; repeatEach = $RepeatEach
         } | ConvertTo-Json), [Text.UTF8Encoding]::new($false))
     }
     throw

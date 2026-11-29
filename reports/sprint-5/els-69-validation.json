@@ -1,0 +1,303 @@
+{
+  "card": "ELS-69",
+  "baseRevision": "ec76f06",
+  "localScope": "Modified test/evidence working tree; unchanged ELS-68 product images. Exact-head CI is separate.",
+  "baseline": {
+    "originalChromeRepetitions": 8,
+    "passed": 8,
+    "intermittentCiFailureReproduced": false
+  },
+  "negativeControl": {
+    "oldReadinessAcceptedWrongWorkspace": [
+      "chrome-packaged",
+      "firefox-packaged"
+    ],
+    "expectedRegressionFailures": 2,
+    "coldChunkDiagnostic": "Loading fallback replaced Overview; that initial diagnostic assumption was rejected."
+  },
+  "corrected": {
+    "packagedCases": 20,
+    "passed": 20,
+    "normalAxeScans": 24,
+    "normalAxeViolations": 0,
+    "controlledBadContrastDetectedAndRestorationVerified": true,
+    "additionalChromeAuditRepetitions": 8,
+    "additionalChromeNormalScans": 96,
+    "frontendTests": 84,
+    "unitControllerTests": 200,
+    "postgresqlIntegrationTests": 201,
+    "repeatedTwoEngineCases": 12,
+    "repeatEachPerEngine": 3,
+    "repeatedTwoEngineNormalScans": 72,
+    "helperTests": 17,
+    "sourceGuardTests": 10
+  },
+  "normalAuditSamples": {
+    "chrome": {
+      "browser": "158.0.8127.37",
+      "results": [
+        {
+          "screen": "Overview",
+          "width": 360,
+          "routeBefore": "/overview",
+          "routeAfter": "/overview",
+          "headingBefore": "Keep good things moving.",
+          "headingAfter": "Keep good things moving.",
+          "violations": [],
+          "passedRules": 22
+        },
+        {
+          "screen": "Equipment",
+          "width": 360,
+          "routeBefore": "/equipment",
+          "routeAfter": "/equipment",
+          "headingBefore": "Equipment",
+          "headingAfter": "Equipment",
+          "violations": [],
+          "passedRules": 25
+        },
+        {
+          "screen": "Students",
+          "width": 360,
+          "routeBefore": "/students",
+          "routeAfter": "/students",
+          "headingBefore": "The people behind every loan.",
+          "headingAfter": "The people behind every loan.",
+          "violations": [],
+          "passedRules": 27
+        },
+        {
+          "screen": "Loans",
+          "width": 360,
+          "routeBefore": "/loans",
+          "routeAfter": "/loans",
+          "headingBefore": "Every handover, taken care of.",
+          "headingAfter": "Every handover, taken care of.",
+          "violations": [],
+          "passedRules": 26
+        },
+        {
+          "screen": "Overview",
+          "width": 768,
+          "routeBefore": "/overview",
+          "routeAfter": "/overview",
+          "headingBefore": "Keep good things moving.",
+          "headingAfter": "Keep good things moving.",
+          "violations": [],
+          "passedRules": 22
+        },
+        {
+          "screen": "Equipment",
+          "width": 768,
+          "routeBefore": "/equipment",
+          "routeAfter": "/equipment",
+          "headingBefore": "Equipment",
+          "headingAfter": "Equipment",
+          "violations": [],
+          "passedRules": 25
+        },
+        {
+          "screen": "Students",
+          "width": 768,
+          "routeBefore": "/students",
+          "routeAfter": "/students",
+          "headingBefore": "The people behind every loan.",
+          "headingAfter": "The people behind every loan.",
+          "violations": [],
+          "passedRules": 27
+        },
+        {
+          "screen": "Loans",
+          "width": 768,
+          "routeBefore": "/loans",
+          "routeAfter": "/loans",
+          "headingBefore": "Every handover, taken care of.",
+          "headingAfter": "Every handover, taken care of.",
+          "violations": [],
+          "passedRules": 26
+        },
+        {
+          "screen": "Overview",
+          "width": 1440,
+          "routeBefore": "/overview",
+          "routeAfter": "/overview",
+          "headingBefore": "Keep good things moving.",
+          "headingAfter": "Keep good things moving.",
+          "violations": [],
+          "passedRules": 22
+        },
+        {
+          "screen": "Equipment",
+          "width": 1440,
+          "routeBefore": "/equipment",
+          "routeAfter": "/equipment",
+          "headingBefore": "Equipment",
+          "headingAfter": "Equipment",
+          "violations": [],
+          "passedRules": 25
+        },
+        {
+          "screen": "Students",
+          "width": 1440,
+          "routeBefore": "/students",
+          "routeAfter": "/students",
+          "headingBefore": "The people behind every loan.",
+          "headingAfter": "The people behind every loan.",
+          "violations": [],
+          "passedRules": 27
+        },
+        {
+          "screen": "Loans",
+          "width": 1440,
+          "routeBefore": "/loans",
+          "routeAfter": "/loans",
+          "headingBefore": "Every handover, taken care of.",
+          "headingAfter": "Every handover, taken care of.",
+          "violations": [],
+          "passedRules": 26
+        }
+      ]
+    },
+    "firefox": {
+      "browser": "159.0",
+      "results": [
+        {
+          "screen": "Overview",
+          "width": 360,
+          "routeBefore": "/overview",
+          "routeAfter": "/overview",
+          "headingBefore": "Keep good things moving.",
+          "headingAfter": "Keep good things moving.",
+          "violations": [],
+          "passedRules": 22
+        },
+        {
+          "screen": "Equipment",
+          "width": 360,
+          "routeBefore": "/equipment",
+          "routeAfter": "/equipment",
+          "headingBefore": "Equipment",
+          "headingAfter": "Equipment",
+          "violations": [],
+          "passedRules": 25
+        },
+        {
+          "screen": "Students",
+          "width": 360,
+          "routeBefore": "/students",
+          "routeAfter": "/students",
+          "headingBefore": "The people behind every loan.",
+          "headingAfter": "The people behind every loan.",
+          "violations": [],
+          "passedRules": 27
+        },
+        {
+          "screen": "Loans",
+          "width": 360,
+          "routeBefore": "/loans",
+          "routeAfter": "/loans",
+          "headingBefore": "Every handover, taken care of.",
+          "headingAfter": "Every handover, taken care of.",
+          "violations": [],
+          "passedRules": 26
+        },
+        {
+          "screen": "Overview",
+          "width": 768,
+          "routeBefore": "/overview",
+          "routeAfter": "/overview",
+          "headingBefore": "Keep good things moving.",
+          "headingAfter": "Keep good things moving.",
+          "violations": [],
+          "passedRules": 22
+        },
+        {
+          "screen": "Equipment",
+          "width": 768,
+          "routeBefore": "/equipment",
+          "routeAfter": "/equipment",
+          "headingBefore": "Equipment",
+          "headingAfter": "Equipment",
+          "violations": [],
+          "passedRules": 25
+        },
+        {
+          "screen": "Students",
+          "width": 768,
+          "routeBefore": "/students",
+          "routeAfter": "/students",
+          "headingBefore": "The people behind every loan.",
+          "headingAfter": "The people behind every loan.",
+          "violations": [],
+          "passedRules": 27
+        },
+        {
+          "screen": "Loans",
+          "width": 768,
+          "routeBefore": "/loans",
+          "routeAfter": "/loans",
+          "headingBefore": "Every handover, taken care of.",
+          "headingAfter": "Every handover, taken care of.",
+          "violations": [],
+          "passedRules": 26
+        },
+        {
+          "screen": "Overview",
+          "width": 1440,
+          "routeBefore": "/overview",
+          "routeAfter": "/overview",
+          "headingBefore": "Keep good things moving.",
+          "headingAfter": "Keep good things moving.",
+          "violations": [],
+          "passedRules": 22
+        },
+        {
+          "screen": "Equipment",
+          "width": 1440,
+          "routeBefore": "/equipment",
+          "routeAfter": "/equipment",
+          "headingBefore": "Equipment",
+          "headingAfter": "Equipment",
+          "violations": [],
+          "passedRules": 25
+        },
+        {
+          "screen": "Students",
+          "width": 1440,
+          "routeBefore": "/students",
+          "routeAfter": "/students",
+          "headingBefore": "The people behind every loan.",
+          "headingAfter": "The people behind every loan.",
+          "violations": [],
+          "passedRules": 27
+        },
+        {
+          "screen": "Loans",
+          "width": 1440,
+          "routeBefore": "/loans",
+          "routeAfter": "/loans",
+          "headingBefore": "Every handover, taken care of.",
+          "headingAfter": "Every handover, taken care of.",
+          "violations": [],
+          "passedRules": 26
+        }
+      ]
+    }
+  },
+  "inputSha256": {
+    "frontend/browser/lending-release.spec.ts": "d15b80943b4e426361f6ba72deba0948c66656c70bfaafe6b813141e7d6ec4d1",
+    "frontend/browser/workspace-readiness.ts": "874b1450b09023c95c5dc864a5527f359b6caaffd260d07a488712ff4cbdaadc",
+    ".github/workflows/build-test.yml": "87772b77492c174fb0dda9db7617cce4da784e6f86281410c149e9163bbee0f3",
+    "tools/validation/run-packaged-browser-smoke.ps1": "aa1feb8e2ba594f7d1772f70dc3d5585110464355b6cabd122f64f0b7f3c4b96"
+  },
+  "repeatedCheckResult": {
+    "image": "els68-backend",
+    "assertions": "Filtered packaged browser checks only; inspect testFilter, repeatEach and the runner log",
+    "status": "passed",
+    "auditOnly": false,
+    "card": "ELS-68",
+    "testFilter": "workspace readiness|packaged screens pass",
+    "repeatEach": 3,
+    "frontendImage": "els68-frontend"
+  }
+}
