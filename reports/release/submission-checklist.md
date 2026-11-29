@@ -1,6 +1,6 @@
-# Backend submission candidate and instructor handoff
+# Submission candidate and instructor handoff
 
-Submission owner: Hussein Chreif. Release coordinator: Hussein Chalhoub. Human peer reviewer: Mostafa Younes. The selected artifact is a backend **source candidate**, not a submitted/final release or the planned Sprint 5 frontend.
+Submission owner: Hussein Chreif. Release coordinator: Hussein Chalhoub. Human peer reviewer: Mostafa Younes. The source candidate includes the staff frontend, backend, and separate-container deployment source. Moodle requires the final-report PDF and the GitHub repository. Review and actual submission remain explicit release gates.
 
 ## Reproducible source export
 
@@ -17,9 +17,9 @@ The helper also verifies the source/POM inventory fingerprint and every listed l
 
 ## Evidence and CI
 
-The [structured closeout](../sprint-4/els-50-release-closeout.json) records the actually generated candidate and its source/hash/count. CI runs export-guard tests and creates another inspected candidate from the exact CI checkout commit, retaining it with test artifacts. A PR merge-ref candidate is not silently called the eventual main merge commit.
+The [Sprint 4 closeout](../sprint-4/els-50-release-closeout.json) records the historical backend candidate. CI runs export-guard tests and creates another inspected candidate from the exact CI checkout commit, retaining it with test artifacts. A PR merge-ref candidate identifies the tested merge ref. The release handoff uses the reviewed main revision.
 
-Before final handoff, verify `SHA256SUMS`, inspect the manifest/member list, confirm CI for the exact chosen revision and regenerate if anything changes. Keep the verified source, notices and CI together. No new report/slides export is implied: the already reviewed Markdown report and committed presentation PPTX/PDF are included as source-tree artifacts.
+Before final handoff, verify `SHA256SUMS`, inspect the manifest/member list, confirm CI for the chosen revision and regenerate the candidate after changes. Check the [canonical report](../final-report.md) against the committed `output/pdf/equipment-lending-report.pdf` and use the [staff demo handoff](../../docs/presentation/els-67-frontend-handoff.md) for the presentation.
 
 ## Confirmed preparation
 

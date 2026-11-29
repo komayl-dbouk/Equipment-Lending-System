@@ -45,10 +45,10 @@ Use a task-owned Compose project name beginning with `els-demo-`. Compose builds
 $demoProject = 'els-demo-local'
 docker compose -p $demoProject --env-file .env up --build -d --wait
 if ($LASTEXITCODE -ne 0) { throw 'Demo startup failed; do not seed another application.' }
-powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\demo\wait-for-health.ps1 -BaseUrl http://localhost:8080
+powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\demo\wait-for-health.ps1 -BaseUrl http://127.0.0.1:8080
 ```
 
-Only the frontend is published, at `127.0.0.1:<ELS_APP_PORT>` (default `8080`). PostgreSQL has no host port and is reachable on the internal Compose network. The backend also has no host port; the frontend proxies API/health traffic to it. Compose waits for PostgreSQL and frontend health through the real backend, while `wait-for-health.ps1` retries the real HTTP health endpoint until it reports `UP`, with cancellation bounded by its overall timeout even for a stalled response; together these are the local readiness condition. If port 8080 is occupied, choose an unused local value for `ELS_APP_PORT` in `.env` and use that port in every URL below.
+Only the frontend is published, at `127.0.0.1:<ELS_APP_PORT>` (default `8080`). Open `http://127.0.0.1:8080/signin` in your browser. Browser writes require the exact trusted origin. PostgreSQL and the backend are reachable on the internal Compose network. Compose waits for PostgreSQL and frontend health through the real backend. `wait-for-health.ps1` checks the same HTTP health endpoint with an overall timeout. If port 8080 is occupied, set an unused `ELS_APP_PORT`, set `ELS_TRUSTED_APP_ORIGIN` to the matching `http://127.0.0.1:<port>` if explicitly configured, and use that port in the commands below.
 
 Flyway owns the empty delivery schema and runs at application start. Hibernate validates the schema; it does not create or update it. Inspect startup status without exposing secrets:
 
@@ -61,9 +61,9 @@ docker compose -p $demoProject --env-file .env logs app
 After readiness, create and verify a deterministic namespaced demonstration: one synthetic student, two synthetic equipment items, one active loan and one returned loan. Fixture names are fixed; database IDs are server generated and dates are derived from the Beirut-local day so the valid loan lifecycle remains repeatable. The script performs real HTTP POST/GET workflow calls and checks the persisted API state.
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\demo\seed-demo.ps1 -ProjectName $demoProject -EnvFile .env -BaseUrl http://localhost:8080
+powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\demo\seed-demo.ps1 -ProjectName $demoProject -EnvFile .env -BaseUrl http://127.0.0.1:8080
 . .\tools\demo\common.ps1
-$demoContext = Get-ElsDemoContext $demoProject .env http://localhost:8080
+$demoContext = Get-ElsDemoContext $demoProject .env http://127.0.0.1:8080
 Invoke-RestMethod "$($demoContext.BaseUrl)/api/equipment" -Headers $demoContext.StaffHeaders -MaximumRedirection 0
 Invoke-RestMethod "$($demoContext.BaseUrl)/api/loans" -Headers $demoContext.StaffHeaders -MaximumRedirection 0
 Remove-Variable demoContext
@@ -83,8 +83,8 @@ Do not reset a normal developer project. The reset helper refuses any project na
 powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\demo\reset-demo.ps1 -ProjectName $demoProject -ConfirmReset
 docker compose -p $demoProject --env-file .env up --build -d --wait
 if ($LASTEXITCODE -ne 0) { throw 'Demo startup failed; do not seed another application.' }
-powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\demo\wait-for-health.ps1 -BaseUrl http://localhost:8080
-powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\demo\seed-demo.ps1 -ProjectName $demoProject -EnvFile .env -BaseUrl http://localhost:8080
+powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\demo\wait-for-health.ps1 -BaseUrl http://127.0.0.1:8080
+powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\demo\seed-demo.ps1 -ProjectName $demoProject -EnvFile .env -BaseUrl http://127.0.0.1:8080
 docker compose -p $demoProject --env-file .env down
 ```
 

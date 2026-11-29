@@ -90,7 +90,9 @@ jobs:
         shell: pwsh
         run: ./tools/demo/verify-package.ps1 -ProjectName els-demo-ci -Port 18045 -EvidencePath target/els47-package-results.json
       - name: Execute requirement-scoped release acceptance
-        run: python3 tools/validation/run-release-acceptance.py --prepared-build
+        run: |
+          python3 -B tools/validation/test_release_report_scope.py
+          python3 tools/validation/run-release-acceptance.py --prepared-build
       - name: Retain test reports even on failure
         if: always()
         uses: actions/upload-artifact@v6
