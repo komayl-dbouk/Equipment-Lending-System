@@ -284,3 +284,8 @@ loopback HTTP behavior.
 [ADR 003](../decisions/003-dates-privacy-and-contract.md) covers dates, privacy and API
 conventions. See the [human-readable API contract](../api/contract.md) and
 [OpenAPI document](../api/openapi.json) for the exact external shapes.
+
+
+## Staff frontend increment
+
+The React/TypeScript staff SPA is built into the Spring JAR by Docker. Feature view/state modules use one shared auth/transport/cache boundary and existing DTOs. BorrowForm, ReturnForm, LoanDesk and its read/model modules separate mutation review/recovery from history/reference loading. PostgreSQL/Flyway/service transaction ownership is unchanged. Explicit shell routes are public; private API access, trusted browser origin and Fetch Metadata remain enforced. See docs/frontend/els-63-same-origin-release.md and the ELS-67 staff guide.

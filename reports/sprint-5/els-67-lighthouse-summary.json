@@ -1,0 +1,67 @@
+{
+  "tool": "Lighthouse 13.6.0",
+  "browser": "Chrome/158.0.8127.37",
+  "profile": {
+    "formFactor": "desktop",
+    "screenEmulation": {
+      "mobile": false,
+      "width": 1440,
+      "height": 900,
+      "deviceScaleFactor": 1,
+      "disabled": false
+    },
+    "throttlingMethod": "simulate",
+    "throttling": {
+      "rttMs": 40,
+      "throughputKbps": 10240,
+      "cpuSlowdownMultiplier": 1
+    }
+  },
+  "navigationScope": "Three public sign-in navigations; navigation resets the tab-memory authentication model.",
+  "navigation": [
+    {
+      "performance": 100,
+      "accessibility": 100,
+      "cls": 0
+    },
+    {
+      "performance": 100,
+      "accessibility": 100,
+      "cls": 0
+    },
+    {
+      "performance": 100,
+      "accessibility": 100,
+      "cls": 0
+    }
+  ],
+  "medians": {
+    "performance": 100,
+    "accessibility": 100,
+    "cls": 0
+  },
+  "authenticatedScope": "Lighthouse accessibility snapshots retain real signed-in tab state; they do not claim private-page navigation performance.",
+  "authenticated": [
+    {
+      "screen": "Overview",
+      "accessibility": 100,
+      "failedAudits": []
+    },
+    {
+      "screen": "Equipment",
+      "accessibility": 100,
+      "failedAudits": []
+    },
+    {
+      "screen": "Students",
+      "accessibility": 100,
+      "failedAudits": []
+    },
+    {
+      "screen": "Loans",
+      "accessibility": 100,
+      "failedAudits": []
+    }
+  ],
+  "limits": "Local desktop simulation; scores are not WCAG certification or production latency. Real seeded workflows, two-engine axe and keyboard checks are recorded separately."
+}

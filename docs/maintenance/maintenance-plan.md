@@ -57,3 +57,8 @@ Warnings are not automatically defects. Reservations, notifications, quotas or i
 ## Related sources
 
 [Architecture](../design/architecture.md), [persistence decision](../decisions/002-database-and-concurrency.md), [strategy](../testing/test-strategy.md), [GQM](../testing/gqm-plan.md), [runbook](../deployment/local-setup.md), [report](../../reports/final-report.md) and [evidence templates](../testing/evidence-templates.md).
+
+
+## Staff frontend increment
+
+Frontend maintenance preserves the pinned lockfile, supported Node toolchain and shared client; review dependency changes before release. Re-run meaningful component/model tests, controlled browser regression, real packaged Chrome/Firefox/SQL conflict and privacy cases, axe/Lighthouse checks and both Maven profiles. Test schemas remain PostgreSQL. Preserve private tab-only credentials, no automatic write replay, exact numeric IDs, calendar dates and bounded borrower references. Check all shell/API/error/cache behavior and context exclusions when changing packaging. Update the canonical report, regenerate/inspect its PDF and inspect exact-source archives after changes.

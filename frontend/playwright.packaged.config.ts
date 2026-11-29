@@ -7,13 +7,12 @@ if (!baseURL) {
 
 export default defineConfig({
   testDir: './browser',
-  testMatch: '**/packaged-release.spec.ts',
+  testMatch: ['**/packaged-release.spec.ts', '**/lending-release.spec.ts'],
+  projects: [{ name: 'chrome-packaged', use: { browserName: 'chromium', channel: process.env.ELS_BROWSER_CHANNEL || undefined } }, { name: 'firefox-packaged', use: { browserName: 'firefox' } }],
   workers: 1,
   retries: 0,
   use: {
     baseURL,
-    browserName: 'chromium',
-    channel: process.env.ELS_BROWSER_CHANNEL || undefined,
     headless: true,
     trace: 'off',
     video: 'off'

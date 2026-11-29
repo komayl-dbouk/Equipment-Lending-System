@@ -112,3 +112,12 @@ For student requests, replacement-update examples and database-free test command
 ## Consolidated Engineering Report
 
 The [report](reports/final-report.md) contains the reference-practice traceability table and links verified lifecycle evidence. The [maintenance plan](docs/maintenance/maintenance-plan.md) defines future change procedures. Final refactoring, measurement, delivery, acceptance and team-review evidence is tracked in the [finalization checklist](reports/finalization-checklist.md); report preparation is not final submission acceptance.
+
+
+## Complete staff web application
+
+The Docker image now serves the React/TypeScript staff interface and Spring API together. Open `http://127.0.0.1:8080/signin` with the configured private staff credential; keep ELS_TRUSTED_APP_ORIGIN aligned with the exact browser URL. There is no second production server. See the [same-origin build/run guide](docs/frontend/els-63-same-origin-release.md) and [staff user guide](docs/frontend/els-67-user-guide.md).
+
+Overview, equipment/student management and the lending desk use real authenticated data. Borrowing has a review/confirmation step, history-safe returns and explicit uncertain-write verification. Overdue/history preserve server AND filters and date rules. Keyboard/reduced-motion and small-screen layouts are supported.
+
+The [canonical final report](reports/final-report.md) and rendered `output/pdf/equipment-lending-report.pdf` document source, design, tests, quality work and selected agent interactions. Moodle requires one final-report PDF plus the GitHub repository; final human approval, instructor access and the actual submission receipt remain explicit gates in ELS-67. See the [frontend demonstration handoff](docs/presentation/els-67-frontend-handoff.md).

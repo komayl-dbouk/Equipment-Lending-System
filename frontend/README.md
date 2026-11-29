@@ -72,3 +72,10 @@ The runner stops its app/database, removes its database files and password file,
 ## ELS-60 live overview
 
 The Overview placeholder is replaced by real independently loaded inventory, active-loan and overdue summaries, recent borrowing records and bounded borrower-label lookup. Counts require full validated snapshots; a failure is explicitly unavailable. Refreshes use manual/focus/visible polling, mutation invalidation and the Beirut day boundary. See [the ELS-60 handoff](../docs/frontend/els-60-overview-handoff.md) for sources, non-atomic refresh semantics, exact query/link ownership and verification limits. The Borrow action is the approved route handoff to the pending lending form, not a claim that ELS-59 is delivered. The synthetic shared-component gallery moved to a browser-test fixture outside the application build entry.
+
+
+## Consolidated lending and acceptance
+
+ELS-67 completes the Loans route and consumes the existing student selection, exact-ID client and server conflict/date/history rules. See the staff guide and reports/sprint-5/els-67-evidence.md. The packaged suite now covers both Chrome/Chromium and Firefox with real PostgreSQL and pinned axe-core 4.14.1; CI installs both engines and the temporary axe tool. It has no Vite proxy. Install temporary Lighthouse 13.6.0 and axe-core under target/audit for the optional local audit script; application dependencies remain unchanged.
+
+The packaged runner defaults to the full browser suite. Grep explicitly scopes a targeted rerun; AuditOnly explicitly runs the audit script without pretending to rerun browser cases. The retained JSON/PR evidence distinguishes those modes. Report rendering uses tools/release/render-final-report.py with ReportLab and pypdf; render/inspect the PDF before submission.
