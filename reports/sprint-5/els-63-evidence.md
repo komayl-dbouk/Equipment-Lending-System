@@ -32,3 +32,16 @@ The first exact-head GitHub Actions run then passed frontend, Java, PostgreSQL, 
 ## Limits and review gate
 
 The local browser smoke proves the selected packaged, loopback, same-origin boundary only. It does not prove GitHub CI, remote TLS, all browser engines, human review, approval, or merge. Before CODE REVIEW, this branch still requires a commit, push, PR state/check inspection, and reviewer request to younes285.
+
+
+## Current-main review corrections
+
+The review integrated main at `8b0aee4` and retained the implemented dashboard. The packaged smoke now expects its actual heading and checks same-origin create/read/delete, JSON missing-endpoint responses, missing-asset 404s, shell no-store and fingerprinted-asset immutable caching, plus the <=250 KiB initial JavaScript gzip budget. The existing private API protections and exact shell allowlist remain intact. No global HTML fallback was introduced.
+
+The Docker context was tightened to production frontend source/build metadata, Java main source and Maven inputs. Actual scratch-context inspection found 90 allowed files and no browser/unit fixtures, Java tests, node_modules, environment files, Subject, logs or generated target content. The image build intentionally skips test compilation after checkout/CI verification. Frontend CI now also checks unused locals/parameters and switch fallthrough using the existing TypeScript compiler; no dependency was added. Common browser configuration/runner options preserve the independent feature suites when the team branches merge.
+
+Compose's trusted origin previously defaulted to the Vite URL, which would reject packaged browser writes. Its absent-value default now follows the loopback application port; the example uses the normal packaged port. Resolved configuration checked both the example value and an absent-value application-port override without printing private values. Existing environment files are not overwritten. The new same-origin release runbook distinguishes production and explicit Vite development origins and supplies the clean-checkout Docker/PowerShell path.
+
+Observed so far on the corrected source: TypeScript and unused-code/fallthrough checks passed; 59 unit/component tests, production build and 11 intercepted browser regressions passed. Initial frontend entry is 106.13 kB gzip, matching the merged dashboard baseline; this is a build measurement, not latency. Both Maven profiles passed: 200 unit/controller and 201 PostgreSQL integration tests, no failures/errors/skips. Helper/release guards passed 15/10. The actual multistage Docker build passed; image `sha256:7f94b8d7ad0149ea1d1e9d5b3862882d508ef9c2332339523de787d90a0e184d`. First-time image-layer/dependency downloads were slow; the interrupted download was resumed from cache. The reviewer's initial Java test databases were rejected for not ending in `_test`; corrected names passed without changing the safety guard.
+
+Packaged browser results, refreshed notices/source candidate and actual final-head CI are recorded in the subsequent handoff. Historical pending-publication text above does not override the actual PR state. No human approval or merge is inferred. Subject and private user environment files were untouched.

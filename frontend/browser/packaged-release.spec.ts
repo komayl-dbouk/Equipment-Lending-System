@@ -14,7 +14,12 @@ test('the packaged application serves only its allowlisted shell and static asse
   const html = await root.text();
   const asset = html.match(/\/assets\/[^"']+\.js/)?.[0];
   expect(asset).toBeTruthy();
-  expect((await request.get(asset!)).status()).toBe(200);
+  const script = await request.get(asset!);
+  expect(script.status()).toBe(200);
+  expect(asset).toMatch(/-[A-Za-z0-9_-]+\.js$/);
+  expect(script.headers()['cache-control']).toContain('max-age=31536000');
+  expect(script.headers()['cache-control']).toContain('immutable');
+  expect(root.headers()['cache-control']).toContain('no-store');
 
   for (const route of ['/overview', '/signin', '/equipment', '/students', '/loans']) {
     const response = await request.get(route);
@@ -34,10 +39,40 @@ test('a real same-origin sign-in reaches the protected JSON API', async ({ page 
   const protectedRead = page.waitForResponse(response =>
     response.url().endsWith('/api/equipment') && response.status() === 200);
   await page.getByRole('button', { name: 'Sign in', exact: true }).click();
-  await expect(page.getByRole('heading', { name: 'Overview', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Keep good things moving.', exact: true })).toBeVisible();
   const response = await protectedRead;
   expect(response.headers()['content-type']).toContain('application/json');
   const headers = await response.request().allHeaders();
   expect(headers['sec-fetch-site']).toBe('same-origin');
   expect(headers.authorization).toBe('Basic ' + Buffer.from(`${username}:${password}`, 'utf8').toString('base64'));
+});
+
+
+test('same-origin writes persist, API errors stay JSON, and assets stay bounded', async ({ page, request }) => {
+  await page.goto('/signin');
+  await page.getByLabel('Staff username').fill(username!);
+  await page.getByLabel('Password', { exact: true }).fill(password!);
+  await page.getByRole('button', { name: 'Sign in', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Keep good things moving.' })).toBeVisible();
+  const result = await page.evaluate(async ({ username, password }) => {
+    const headers = { Authorization: 'Basic ' + btoa(`${username}:${password}`), 'Content-Type': 'application/json' };
+    const created = await fetch('/api/equipment', { method: 'POST', credentials: 'omit', headers, body: JSON.stringify({ inventoryCode: 'ELS63-SMOKE', name: 'Packaged Camera', category: 'Media', description: null }) });
+    const value = await created.json();
+    const stored = await fetch(`/api/equipment/${value.id}`, { credentials: 'omit', headers });
+    const missing = await fetch('/api/not-a-real-endpoint', { credentials: 'omit', headers });
+    const removed = await fetch(`/api/equipment/${value.id}`, { method: 'DELETE', credentials: 'omit', headers });
+    const after = await fetch(`/api/equipment/${value.id}`, { credentials: 'omit', headers });
+    return { created: created.status, stored: stored.status, value: await stored.json(), missing: missing.status, missingType: missing.headers.get('content-type'), removed: removed.status, after: after.status };
+  }, { username: username!, password: password! });
+  expect(result).toMatchObject({ created: 201, stored: 200, value: { inventoryCode: 'ELS63-SMOKE', name: 'Packaged Camera' }, missing: 404, removed: 204, after: 404 });
+  expect(result.missingType).toContain('application/json');
+  const absent = await request.get('/assets/does-not-exist.js');
+  expect(absent.status()).toBe(404);
+  expect(absent.headers()['content-type']).not.toContain('text/html');
+  const html = await (await request.get('/')).text();
+  const entry = html.match(/\/assets\/[^"']+\.js/)![0];
+  const zlib = await import('node:zlib');
+  const compressed = zlib.gzipSync(await (await request.get(entry)).body()).length;
+  expect(compressed).toBeLessThanOrEqual(250 * 1024);
+  console.log(JSON.stringify({ entryGzipBytes: compressed, initialBudgetKiB: 250, sameOriginCrud: 'passed' }));
 });

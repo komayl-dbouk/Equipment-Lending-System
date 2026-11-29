@@ -13,7 +13,7 @@ COPY pom.xml ./
 COPY src/ src/
 COPY --from=frontend-build /frontend/dist/ src/main/resources/static/
 RUN --mount=type=cache,target=/root/.m2 \
-    mvn --batch-mode --no-transfer-progress -DskipTests package
+    mvn --batch-mode --no-transfer-progress -Dmaven.test.skip=true package
 
 FROM eclipse-temurin:17-jre-jammy
 

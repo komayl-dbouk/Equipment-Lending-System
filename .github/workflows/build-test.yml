@@ -59,6 +59,7 @@ jobs:
         working-directory: frontend
         run: |
           npm ci
+          npx tsc -p tsconfig.app.json --noUnusedLocals --noUnusedParameters --noFallthroughCasesInSwitch
           npm run test
           npm run build
       - name: Build and run unit and PostgreSQL integration tests
