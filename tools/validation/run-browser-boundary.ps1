@@ -2,6 +2,7 @@ param(
     [Parameter(Mandatory = $true)][string]$NodeExe,
     [Parameter(Mandatory = $true)][string]$JavaHome,
     [string]$BrowserCache,
+    [string]$TestConfig = 'playwright.real.config.ts',
     [string]$Grep
 )
 $ErrorActionPreference = 'Stop'
@@ -59,7 +60,7 @@ try {
     if (-not $healthy) { throw 'Synthetic application did not become healthy.' }
     Push-Location frontend
     try {
-        $browserArgs = @('node_modules/@playwright/test/cli.js', 'test', '-c', 'playwright.real.config.ts', '--reporter=line')
+        $browserArgs = @('node_modules/@playwright/test/cli.js', 'test', '-c', $TestConfig, '--reporter=line')
         if ($Grep) { $browserArgs += @('--grep', $Grep) }
         & $NodeExe @browserArgs
         if ($LASTEXITCODE -ne 0) { throw 'Real browser/API/SQL assertions failed.' }

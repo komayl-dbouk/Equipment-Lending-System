@@ -174,6 +174,7 @@ test('lost real create response cannot claim success or replay a double click', 
   await page.getByRole('dialog').getByLabel('Category').fill('Media');
   await page.getByRole('button', { name: 'Add item' }).dblclick();
   await expect(page.getByRole('dialog').getByText('could not confirm the result')).toBeVisible();
+  await expect(page.getByRole('dialog').getByLabel('Name', { exact: true })).toBeDisabled();
   expect(attempts).toBe(1);
   expect(sql("SELECT count(*) FROM equipment WHERE inventory_code='ELS57REAL-UNKNOWN'")).toBe('1');
   await expect(page.getByRole('button', { name: 'Add item' })).toBeDisabled();
@@ -197,3 +198,20 @@ for (const width of [360, 768, 1440]) {
     await expect(opener).toBeFocused();
   });
 }
+
+
+test('dashboard availability link is consumed and loan invalidation refreshes without losing the filter', async ({ page }) => {
+  sql("INSERT INTO student(name,email) VALUES ('Synthetic Borrower','els57.real@example.test'); INSERT INTO equipment(inventory_code,name,category) VALUES ('ELS57REAL-FREE','Free camera','Media'),('ELS57REAL-BUSY','Busy camera','Media'); INSERT INTO loan(student_id,equipment_id,borrowing_date,due_date) SELECT s.id,e.id,'2030-06-01','2030-06-10' FROM student s,equipment e WHERE s.email='els57.real@example.test' AND e.inventory_code='ELS57REAL-BUSY';");
+  await signIn(page);
+  await page.getByRole('link', { name: 'Overview', exact: true }).click();
+  await page.getByRole('link', { name: 'Browse available equipment' }).click();
+  await expect(page).toHaveURL(/equipment\?available=true$/);
+  await expect(page.getByRole('combobox', { name: 'Availability', exact: true })).toHaveValue('available');
+  await expect(card(page, 'Free camera')).toBeVisible();
+  await expect(card(page, 'Busy camera')).toHaveCount(0);
+  sql("UPDATE loan SET return_date='2030-06-03' WHERE equipment_id=(SELECT id FROM equipment WHERE inventory_code='ELS57REAL-BUSY');");
+  await page.evaluate(async () => { const { cache } = await import('/src/shared/api/cache.ts'); cache.afterLoanChange(); });
+  await expect(card(page, 'Busy camera')).toBeVisible();
+  await expect(page.getByRole('combobox', { name: 'Availability', exact: true })).toHaveValue('available');
+  expect(sql("SELECT count(*) FROM loan WHERE return_date='2030-06-03' AND equipment_id=(SELECT id FROM equipment WHERE inventory_code='ELS57REAL-BUSY')")).toBe('1');
+});

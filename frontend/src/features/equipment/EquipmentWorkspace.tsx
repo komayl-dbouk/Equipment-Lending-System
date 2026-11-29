@@ -1,4 +1,5 @@
 import { type FormEvent, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useSearchParams } from 'react-router';
 import { apiGet, apiMutate, ApiFailure } from '../../shared/api/client';
 import { cache } from '../../shared/api/cache';
 import { equipment, equipmentList, loanList, noContent, type Equipment as Item } from '../../shared/api/contracts';
@@ -45,22 +46,27 @@ export default function EquipmentWorkspace() {
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
   const [category, setCategory] = useState('');
-  const [availability, setAvailability] = useState<'all' | 'available' | 'on-loan'>('all');
+  const [params, setParams] = useSearchParams();
+  const availability = params.get('available') === 'true' ? 'available' : params.get('available') === 'false' ? 'on-loan' : 'all';
+  function setAvailability(value: 'all' | 'available' | 'on-loan') {
+    setParams(previous => { const next = new URLSearchParams(previous); if (value === 'all') next.delete('available'); else next.set('available', String(value === 'available')); return next; });
+  }
   const [page, setPage] = useState(0);
   const [editor, setEditor] = useState<Editor | null>(null);
   const [deleting, setDeleting] = useState<Deleting | null>(null);
   const [pending, setPending] = useState(false);
   const [notice, setNotice] = useState('');
   const mounted = useRef(true), readId = useRef(0), pendingRef = useRef(false);
-  const summary = useRef<HTMLDivElement>(null);
+  const summary = useRef<HTMLDivElement>(null), readController = useRef<AbortController | null>(null);
 
   const load = useCallback(async (force = false): Promise<boolean> => {
     const ticket = ++readId.current;
-    if (force) cache.invalidate(['equipment:']);
+    readController.current?.abort();
+    const request = new AbortController(); readController.current = request;
     setLoading(true); setReadError('');
     try {
-      const result = await apiGet('/api/equipment', equipmentList, { queryKey: 'equipment:workspace', cacheKey: 'equipment:list' });
-      if (mounted.current && ticket === readId.current) { setItems(result); return true; }
+      const result = await apiGet('/api/equipment', equipmentList, { signal: request.signal, queryKey: 'equipment:workspace', cacheKey: force ? undefined : 'equipment:list' });
+      if (mounted.current && ticket === readId.current) { cache.set('equipment:list', result); setItems(result); return true; }
     } catch (error) {
       if (mounted.current && ticket === readId.current && !canceled(error)) { setItems(null); setReadError(message(error)); }
     } finally { if (mounted.current && ticket === readId.current) setLoading(false); }
@@ -69,10 +75,17 @@ export default function EquipmentWorkspace() {
   useEffect(() => {
     mounted.current = true; void load();
     const onFocus = () => { if (cache.get('equipment:list') === undefined && !pendingRef.current) void load(); };
+    const unsubscribe = cache.subscribeInvalidation(() => { if (!pendingRef.current) void load(true); });
     window.addEventListener('focus', onFocus);
-    return () => { mounted.current = false; readId.current++; window.removeEventListener('focus', onFocus); };
+    return () => { mounted.current = false; readId.current++; readController.current?.abort(); unsubscribe(); window.removeEventListener('focus', onFocus); };
   }, [load]);
-  useEffect(() => { if ((editor?.message && !Object.keys(editor.errors).length) || deleting?.message) summary.current?.focus(); }, [editor?.message, editor?.errors, deleting?.message]);
+  useEffect(() => {
+    if (pending) return;
+    if (editor?.message) {
+      const field = (Object.keys(editor.errors) as (keyof Draft)[]).find(key => editor.errors[key]);
+      if (field) focusField(field); else summary.current?.focus();
+    } else if (deleting?.message) summary.current?.focus();
+  }, [editor?.message, editor?.errors, deleting?.message, pending]);
 
   const categories = useMemo(() => [...new Set((items ?? []).map(item => item.category))].sort((a, b) => a.localeCompare(b, 'en')), [items]);
   const filtered = useMemo(() => (items ?? []).filter(item => {
@@ -112,7 +125,7 @@ export default function EquipmentWorkspace() {
       const fieldErrors = { ...(detail?.fieldErrors ?? {}) } as Partial<Record<keyof Draft, string>>;
       if (detail?.code === 'DUPLICATE_INVENTORY_CODE') fieldErrors.inventoryCode = message(error);
       const field = Object.keys(fieldErrors)[0] as keyof Draft | undefined;
-      setEditor(previous => previous && ({ ...previous, uncertain: detail?.code === 'WRITE_OUTCOME_UNKNOWN', message: message(error), errors: fieldErrors }));
+      setEditor(previous => previous && ({ ...previous, uncertain: !detail || detail.code === 'WRITE_OUTCOME_UNKNOWN', message: !detail ? 'We could not confirm the result. Check the latest inventory before another attempt.' : message(error), errors: fieldErrors }));
       if (field) focusField(field);
       if (detail?.code === 'EQUIPMENT_NOT_FOUND') void load(true);
     } finally { pendingRef.current = false; if (mounted.current) setPending(false); }
@@ -158,10 +171,10 @@ export default function EquipmentWorkspace() {
     </>}
     <Dialog open={editor !== null} title={editor?.item ? `Edit ${editor.item.name}` : 'Add equipment'} onClose={() => { if (!pending) setEditor(null); }}>
       {editor && <form onSubmit={save} noValidate><p>The server decides the final normalized values.</p>{editor.message && <div ref={summary} tabIndex={-1}><ErrorSummary><p>{editor.message}</p>{Object.keys(editor.errors).length > 0 && <ul>{Object.entries(editor.errors).map(([key, value]) => <li key={key}><a href={`#equipment-${key}`}>{key === 'inventoryCode' ? 'Inventory code' : key === 'name' ? 'Name' : key === 'category' ? 'Category' : 'Description'}: {value}</a></li>)}</ul>}</ErrorSummary></div>}
-        <Field id="equipment-inventoryCode" label="Inventory code" value={editor.draft.inventoryCode} onChange={event => changeDraft('inventoryCode', event.target.value)} error={editor.errors.inventoryCode} required />
-        <Field id="equipment-name" label="Name" value={editor.draft.name} onChange={event => changeDraft('name', event.target.value)} error={editor.errors.name} required />
-        <Field id="equipment-category" label="Category" value={editor.draft.category} onChange={event => changeDraft('category', event.target.value)} error={editor.errors.category} required />
-        <label className="equipment-description-field" htmlFor="equipment-description">Description <span>(optional; empty stores no description)</span><textarea id="equipment-description" value={editor.draft.description} onChange={event => changeDraft('description', event.target.value)} aria-invalid={Boolean(editor.errors.description)} aria-describedby={editor.errors.description ? 'equipment-description-error' : undefined} />{editor.errors.description && <span id="equipment-description-error" className="field-error">{editor.errors.description}</span>}</label>
+        <Field id="equipment-inventoryCode" label="Inventory code" disabled={pending || editor.uncertain} value={editor.draft.inventoryCode} onChange={event => changeDraft('inventoryCode', event.target.value)} error={editor.errors.inventoryCode} required />
+        <Field id="equipment-name" label="Name" disabled={pending || editor.uncertain} value={editor.draft.name} onChange={event => changeDraft('name', event.target.value)} error={editor.errors.name} required />
+        <Field id="equipment-category" label="Category" disabled={pending || editor.uncertain} value={editor.draft.category} onChange={event => changeDraft('category', event.target.value)} error={editor.errors.category} required />
+        <label className="equipment-description-field" htmlFor="equipment-description">Description <span>(optional; empty stores no description)</span><textarea id="equipment-description" disabled={pending || editor.uncertain} value={editor.draft.description} onChange={event => changeDraft('description', event.target.value)} aria-invalid={Boolean(editor.errors.description)} aria-describedby={editor.errors.description ? 'equipment-description-error' : undefined} />{editor.errors.description && <span id="equipment-description-error" className="field-error">{editor.errors.description}</span>}</label>
         {editor.uncertain && <Button type="button" onClick={() => void load(true)}>Check latest inventory before any new attempt</Button>}
         <div className="equipment-dialog-actions"><Button type="submit" pending={pending} disabled={editor.uncertain}>{editor.item ? 'Save changes' : 'Add item'}</Button></div>
       </form>}
