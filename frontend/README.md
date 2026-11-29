@@ -23,7 +23,7 @@ Screenshots are visual regression fixtures, not production assets. Playwright ke
 - `src/app/AppShell.tsx` owns the desktop sidebar and mobile/tablet bottom navigation.
 - `src/shared/api` owns credential construction, request cancellation, lossless numeric-token parsing, branded IDs, date-only utilities, and safe request errors. Future feature cards must consume this boundary rather than call `fetch` directly.
 - `src/shared/ui` owns reusable button, icon action, field/error, card/data wrapper, badge/live notice, state, and native-dialog components.
-- Route modules are intentionally placeholders. Replace the empty state only when the owning feature card and contract are accepted.
+- Students supplies the bounded directory, register/edit forms and memory-only borrower selection. Other feature placeholders remain owned by their cards; see the [ELS-59 selection/cache handoff](../docs/frontend/els-58-student-directory-handoff.md).
 - IDs returned by APIs remain canonical decimal strings and calendar-date strings remain date-only values; they must not be coerced through JavaScript numbers or instants.
 - `Field` accepts a stable caller ID for error-summary links and merges help/error descriptions. Each `Dialog` has a unique title ID, including when another closed dialog remains mounted. Both button forms disable pending actions. Route boundaries reset on navigation; explicit error retry reloads the current route to clear a rejected lazy-import cache. Future feature owners must account for unsaved drafts before reusing this full-page recovery behavior.
 
@@ -57,6 +57,17 @@ An optional `-BrowserCache` selects an existing Playwright cache. The helper gen
 
 The real suite covers credentials, mobile sign-out/Back/reload, actual request metadata, large-ID borrowing/returns with SQL oracles, native CLI compatibility, same-site/cross-site/null-origin forms with no writes, and an ambient HTTP-auth challenge followed by credential omission. Its lost-response scenario deliberately relays a real committed request with explicit trusted headers, then drops the response; other tests observe browser-generated headers directly. These checks do not certify remote TLS, XSS immunity, every browser version, production SPA packaging or unfinished feature screens.
 
+## Students integration checks
+
+The regular component/browser commands include Students. Its separate real browser/API/SQL suite runs eight scenarios in both Chrome and Firefox. After building the backend and installing the browsers, use this repository-root command for the isolated Docker setup:
+
+```powershell
+.\tools\validation\run-student-browser.ps1 -NodeExe 'C:\path\to\supported-node.exe' -JavaHome 'C:\path\to\jdk-17'
+```
+
+If Docker is unavailable, add `-PostgresBin 'C:\path\to\postgresql-17.5\bin'` to create a disposable native PostgreSQL cluster under `target/els58-browser`. This fallback requires PostgreSQL 17.5 binaries and owns only its generated processes, credentials and data. It uses the same fixed ports and separate browser/test databases; occupied ports cause failure. Add `-VerifyDatabaseProfile` to run `mvnw.cmd -Pdatabase-test verify` against its test database, and `-IncludeBoundaryChecks` to run the existing real security suite too. Those two switches apply to the native fallback; without `PostgresBin`, the helper delegates to the existing Docker browser runner, and Maven database verification remains the separate documented command. `-BrowserCache` optionally selects an installed Playwright cache. No existing `.env` is read or overwritten by the native fallback.
+
+The runner stops its app/database, removes its database files and password file, restores process settings and retains ignored diagnostic logs. Browser trace/video recording is disabled. Synthetic-data layout captures go to `target/els58-layouts`; inspect them before claiming visual acceptance. See the [ELS-58 evidence](../reports/sprint-5/els-58-evidence.md) for actual results and limits.
 
 ## ELS-60 live overview
 
