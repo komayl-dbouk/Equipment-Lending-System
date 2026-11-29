@@ -16,6 +16,7 @@ $application = "$run-app"
 $phase = 'image check'
 $dbPassword = [guid]::NewGuid().ToString('N')
 $staffPassword = [guid]::NewGuid().ToString('N')
+$curlCommand = if ($env:OS -eq 'Windows_NT') { 'curl.exe' } else { 'curl' }
 $old = @{}
 $settings = @{
     ELS_PACKAGED_BASE_URL = "http://127.0.0.1:$Port"
@@ -52,7 +53,7 @@ try {
     $phase = 'packaged application readiness'
     $ready = $false
     for ($attempt = 0; $attempt -lt 120; $attempt++) {
-        & curl.exe --fail --silent --max-time 2 "$($settings.ELS_PACKAGED_BASE_URL)/actuator/health" *> $null
+        & $curlCommand --fail --silent --max-time 2 "$($settings.ELS_PACKAGED_BASE_URL)/actuator/health" *> $null
         if ($LASTEXITCODE -eq 0) { $ready = $true; break }
         Start-Sleep -Milliseconds 500
     }

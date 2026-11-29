@@ -27,6 +27,8 @@ Owner: Hussein Chalhoub. Required human reviewer: younes285. This record covers 
 
 The first packaged-browser run exposed a real 401 on public routes: an allowed route forwarded to `/index.html`, whose internal dispatch was not yet allowlisted. Adding `/index.html` to the explicit GET/HEAD allowlist restored the static shell without adding a global fallback. A second assertion expected 403 for an unknown route; the configured stateless Basic entry point correctly produces a 401 challenge instead. The test now asserts that exact denial outcome. No access rule was weakened.
 
+The first exact-head GitHub Actions run then passed frontend, Java, PostgreSQL, helper, release-guard, image-build, and browser-install steps, but its packaged-browser runner called Windows-only `curl.exe` on Ubuntu. The runner now selects `curl.exe` only on Windows and `curl` on non-Windows hosts. Its Windows package smoke was rerun successfully before the correction was pushed; the subsequent CI result must be inspected independently.
+
 ## Limits and review gate
 
 The local browser smoke proves the selected packaged, loopback, same-origin boundary only. It does not prove GitHub CI, remote TLS, all browser engines, human review, approval, or merge. Before CODE REVIEW, this branch still requires a commit, push, PR state/check inspection, and reviewer request to younes285.
