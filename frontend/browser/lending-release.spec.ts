@@ -124,6 +124,8 @@ test('packaged screens pass scoped axe, keyboard, responsive and reduced-motion 
   const output = resolve('..', 'target', 'els67-browser'); mkdirSync(output, { recursive: true });
   const results: unknown[] = [];
   for (const width of [360, 768, 1440]) {
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await expect(page.locator('.nav-link:visible').first()).toHaveCSS('transition-property', 'none');
     await page.setViewportSize({ width, height: 900 }); await page.emulateMedia({ reducedMotion: 'reduce' });
     for (const name of ['Overview', 'Equipment', 'Students', 'Loans']) {
       await page.getByRole('link', { name, exact: true }).click();
