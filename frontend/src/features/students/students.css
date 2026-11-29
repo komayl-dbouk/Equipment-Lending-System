@@ -4,3 +4,5 @@
 .student-selection>div>div{min-width:0}.student-selection strong,.student-details h2{overflow-wrap:anywhere}
 @media(min-width:768px){.student-table{table-layout:fixed}.student-table th:first-child{width:62%}.student-row-actions{flex-wrap:nowrap}.student-row-actions .button{white-space:nowrap}}
 @media(min-width:1024px){.student-table th:first-child{width:70%}}
+
+.students-workspace :is(a,button,input,select){scroll-margin-block:20px 110px}

@@ -7,6 +7,8 @@ function pageBody(items = alpha, total = '1', pages = '1', page = 0) {
 }
 async function signIn(page: Page) {
   await page.route('**/api/equipment', route => route.fulfill({ contentType: 'application/json', body: '[]' }));
+  await page.route('**/api/loans', route => route.fulfill({ contentType: 'application/json', body: '[]' }));
+  await page.route('**/api/loans/overdue', route => route.fulfill({ contentType: 'application/json', body: '[]' }));
   await page.goto('/signin'); await page.getByLabel('Staff username').fill('synthetic-staff');
   await page.getByLabel('Password', { exact: true }).fill('synthetic-password');
   await page.getByRole('button', { name: 'Sign in', exact: true }).click();
