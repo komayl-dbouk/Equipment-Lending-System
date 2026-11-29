@@ -129,7 +129,8 @@ def main():
         app_log = (folder / 'application.log').open('w')
         process = subprocess.Popen([java, '-Dloader.path=' + str(fixture), '-cp', str(jar),
                   'org.springframework.boot.loader.launch.PropertiesLauncher', '--spring.main.sources=elsvalidation.FixedClockConfiguration',
-                  '--spring.profiles.active=validation-workflow', '--server.address=127.0.0.1', f'--server.port={app_port}'],
+                  '--spring.profiles.active=validation-workflow', '--debug=false', '--trace=false',
+                  '--server.address=127.0.0.1', f'--server.port={app_port}'],
                   cwd=ROOT, env=env, stdout=app_log, stderr=subprocess.STDOUT,
                   **({'creationflags': subprocess.CREATE_NO_WINDOW} if os.name == 'nt' else {}))
         base_url = f'http://127.0.0.1:{app_port}'

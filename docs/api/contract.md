@@ -128,6 +128,8 @@ constraint name and SQLSTATE metadata. An unrelated persistence failure remains 
 
 ## Error body
 
+JSON body operations return `415 VALIDATION_FAILED` for an unsupported `Content-Type`.
+
 Every handled error uses the exact shape below. `fieldErrors` maps invalid field names to safe
 messages and is empty for non-field-specific errors. Responses never echo credentials, SQL,
 stack traces or rejected private values.

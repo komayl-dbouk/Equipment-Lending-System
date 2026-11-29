@@ -93,6 +93,19 @@ test('the frontend proxy preserves rejection metadata and API errors without wri
     expect(rejected.headers()['content-type']).toContain('application/json');
     expect((await rejected.json()).code).toBe('BROWSER_REQUEST_REJECTED');
   }
+  const jsonWrites = [
+    ['POST', '/api/students'], ['PUT', '/api/students/1'],
+    ['POST', '/api/equipment'], ['PUT', '/api/equipment/1'],
+    ['POST', '/api/loans'], ['POST', '/api/loans/1/return']
+  ];
+  for (const [method, path] of jsonWrites) {
+    const response = await request.fetch(path, {
+      method, headers: { Authorization: authorization, 'Content-Type': 'text/plain' }, data: 'synthetic'
+    });
+    expect(response.status(), `${method} ${path}`).toBe(415);
+    expect(response.headers()['content-type']).toContain('application/json');
+    expect(await response.json()).toMatchObject({ status: 415, code: 'VALIDATION_FAILED', path, fieldErrors: {} });
+  }
   const after = await (await request.get('/api/equipment', { headers: { Authorization: authorization } })).json();
   expect(after).toEqual(before);
 });
