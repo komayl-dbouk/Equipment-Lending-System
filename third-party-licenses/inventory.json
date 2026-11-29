@@ -1,7 +1,7 @@
 {
   "schema": "els-notices-v1",
-  "applicationBuildRevision": "96e46e5be116f73a9d8ea7da47e8fd1484270ffa",
-  "applicationJarSha256": "f2b34df3cd2f66e75b61a5ff98693f44217ae6968fb675d4f32eb2b012268c7b",
+  "applicationBuildRevision": "bdeb246ceca8c8432961360898ed06f304500e36",
+  "applicationJarSha256": "3f669440d787ba28eb7770cfff93d99bed4669aac91ca169a607d43f585f14d4",
   "buildInputsSha256": {
     "pom.xml": "e787847100a4387b106ce897fc3d7aef4675ab7e0d45afc1da80afa5fcb76e6b",
     "src/main/java/edu/university/equipmentlending/EquipmentLendingApplication.java": "d28e4a30dac97b0a5d80689ace58328be831b4f18195eda2abd16701684b9f16",
@@ -31,7 +31,7 @@
     "src/main/java/edu/university/equipmentlending/shared/config/SecurityConfiguration.java": "5b01670c599d54f45811da3f91f3a1b0ac7775bf6210fdcb4babf66641df6734",
     "src/main/java/edu/university/equipmentlending/shared/config/StaffAccessProperties.java": "5513b189e47a971d05c63079d8dc24fb4a75c176c725fb56f301963df2406466",
     "src/main/java/edu/university/equipmentlending/shared/config/StaffAuthenticationEntryPoint.java": "c580364778b7e86a28b8793c01c8aaba2a7a3c6bc45d7bd72ae832d04b324ba3",
-    "src/main/java/edu/university/equipmentlending/shared/config/StaffShellController.java": "ed06371d8b8c7d300bb68b6c10109b43ceb46fe2f15461670439dce9f2ecc909",
+    "src/main/java/edu/university/equipmentlending/shared/config/StaffShellController.java": "8f9b7778f618875adabe0fb163c4398c750be13dbe8af121a5cac25424c91558",
     "src/main/java/edu/university/equipmentlending/shared/config/StrictTextDeserializer.java": "9dcd1778d241e8bcc1c39153d5bda03416fe90764fa3baf27ca7e4055bb4eae1",
     "src/main/java/edu/university/equipmentlending/shared/config/TimeConfiguration.java": "ffa26743e11cfc10137757214d55f85a0235e2e4d741eb6573e9152267f5d71a",
     "src/main/java/edu/university/equipmentlending/shared/error/ApiError.java": "3fcb16569719638a27f6f59518d6472e7b3fb14b8dbc8c82d95e8a3ec2219c8d",

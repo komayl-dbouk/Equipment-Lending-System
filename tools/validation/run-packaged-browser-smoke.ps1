@@ -78,10 +78,10 @@ try {
         New-Item -ItemType Directory -Force $parent | Out-Null
         [IO.File]::WriteAllText($destination, (@{
             card = 'ELS-63'; status = 'passed'; image = $Image
-            assertions = @('allowlisted shell routes and assets', 'unknown route rejected', 'unauthenticated JSON API challenge', 'real same-origin staff sign-in')
+            assertions = @('allowlisted shell routes and assets', 'unknown route rejected', 'unauthenticated JSON API challenge', 'real same-origin staff sign-in', 'same-origin persisted equipment CRUD', 'JSON API and missing-asset 404s', 'shell no-store and immutable fingerprinted assets', 'initial JavaScript gzip budget')
         } | ConvertTo-Json -Depth 3), [Text.UTF8Encoding]::new($false))
     }
-    Write-Output 'PASS: packaged same-origin shell/assets, protected JSON API, rejected unknown route, and real sign-in.'
+    Write-Output 'PASS: packaged same-origin shell/assets, protected JSON API, rejected unknown route, real sign-in/CRUD, cache headers and bundle budget.'
 } catch {
     if ($EvidencePath) {
         $destination = Join-Path $repoRoot $EvidencePath
