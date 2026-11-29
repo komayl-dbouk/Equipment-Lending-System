@@ -4,7 +4,7 @@ A RESTful Web API for managing equipment loans at a university, built with **Jav
 
 The system helps university staff maintain an inventory of equipment, record student borrowing and returns, check availability, and track overdue loans.
 
-> **Status:** The staff-managed backend, report/rehearsal records and engineering source handoff are accepted. [Instructor-facing submission actions](https://equipment-lending-system.atlassian.net/browse/ELS-66) remain open. The [Sprint 5 frontend blueprint](docs/frontend/README.md) is a design proposal with an interactive synthetic specimen; production browser implementation and acceptance follow its reviewed contract. Remote deployment requires verified HTTPS; the backend demonstration binds to loopback.
+> **Status:** The staff frontend and Spring API are implemented, with separate frontend/backend/PostgreSQL containers. Sprints 1-5 are closed; [Sprint 5 effort and feedback](reports/sprint-5/progress-review-and-retrospective.md) are confirmed. The merged technical baseline passed CI. Final human report/rehearsal acceptance, instructor access and the actual Moodle submission remain separate release records. Remote deployment requires verified HTTPS; the local deployment binds to loopback.
 
 The [project proposal](docs/proposal.md), [team plan and Sprint 1 kickoff](docs/team-plan.md), and [initial Jira backlog snapshot](docs/jira-backlog.json) define the delivery plan for the submission deadline. Work is tracked on the [ELS Scrum board](https://equipment-lending-system.atlassian.net/jira/software/c/projects/ELS/boards/34).
 
@@ -16,7 +16,7 @@ The [Sprint 1 artifact index](docs/sprint-1-artifacts.md) links the [detailed re
 
 University equipment such as laptops, projectors, cameras, and laboratory tools is often tracked using spreadsheets or paper records. This can make it difficult to identify available items, confirm who has borrowed an item, and monitor return deadlines.
 
-This project aims to centralize those records and enforce consistent lending rules. The first version will be a **staff-managed backend API**; student accounts and a user interface are outside the initial scope.
+This project aims to centralize those records and enforce consistent lending rules. The original scope was a **staff-managed backend API**. Sprint 5 added the staff web interface; student accounts and a student portal remain outside the scope.
 
 ## MVP Features
 
@@ -35,6 +35,8 @@ This project aims to centralize those records and enforce consistent lending rul
 | Language | Java |
 | Framework | Spring Boot |
 | API | REST / JSON |
+| Staff frontend | React, TypeScript, Vite |
+| Delivery | Docker Compose, Nginx frontend proxy, separate Spring backend |
 | Persistence | Spring Data JPA, relational database |
 | Build tool | Maven |
 | Validation | Jakarta Bean Validation |
@@ -121,3 +123,7 @@ Docker Compose runs three services: `frontend` (React assets and Nginx reverse p
 Overview, equipment/student management and the lending desk use real authenticated data. Borrowing has a review/confirmation step, history-safe returns and explicit uncertain-write verification. Overdue/history preserve server AND filters and date rules. Keyboard/reduced-motion and small-screen layouts are supported.
 
 The [canonical final report](reports/final-report.md) and rendered `output/pdf/equipment-lending-report.pdf` document source, design, tests, quality work and selected agent interactions. Moodle requires one final-report PDF plus the GitHub repository; final human approval, instructor access and the actual submission receipt remain explicit gates in ELS-67. See the [frontend demonstration handoff](docs/presentation/els-67-frontend-handoff.md).
+
+## Sprint 5 closeout
+
+Sprint 5 is closed in Jira with 11 Done delivery cards. [The confirmed review and retrospective](reports/sprint-5/progress-review-and-retrospective.md) records 35h approximate actual member effort, lead feedback, the adopted improvement and 72 final relative scope points. Instructor access, final human report acceptance and the actual Moodle upload/receipt remain separate from technical sprint closure.

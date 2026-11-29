@@ -788,5 +788,34 @@
     ],
     "preserved": "Existing API, business rules, private staff configuration and database volume; only frontend publishes a loopback port.",
     "verification": "Local results and corrections in ELS-68 evidence; exact-head CI is recorded separately in its PR/Jira handoff."
+  },
+  "sprint5Closeout": {
+    "record": "reports/sprint-5/sprint-closeout.json",
+    "sprintState": "closed",
+    "confirmedApproximateActualHours": {
+      "Hussein Chreif": 16,
+      "Komayl Dbouk": 6,
+      "Mostafa Younes": 5,
+      "Hussein Chalhoub": 8
+    },
+    "totalHours": 35,
+    "finalDoneCards": 11,
+    "finalScopePoints": 72,
+    "confirmation": "Hussein Chreif explicitly answered Confirm this record after reviewing the proposed hours, lead feedback and owned improvement.",
+    "leadFeedback": "The frontend completed the staff workflow, and separate containers improved deployment clarity. Consolidation helped finish the remaining scope. Integration corrections and ambiguous browser-test readiness caused rework; checking merged-main CI and repeating the affected checks improved confidence.",
+    "adoptedImprovement": "Chalhoub maintains route-specific browser checks and release evidence; Chreif verifies merged-main CI, the reviewed PDF and instructor access before submission.",
+    "verifiedTechnicalBaseline": {
+      "revision": "efe7c2351bfcc162974ebe5a3a440a974da56f25",
+      "ci": "https://github.com/komayl-dbouk/Equipment-Lending-System/actions/runs/46282135715/job/141406479449",
+      "status": "success",
+      "scope": "Merged application plus readiness fix; this documentation closeout is a separate follow-up."
+    },
+    "externalRecords": [
+      "Frontend member usability observations and new rehearsal coverage",
+      "Final human acceptance of the updated report/PDF",
+      "Verified instructor repository/Jira access",
+      "Official deadline time/timezone",
+      "Authorized Moodle PDF upload and actual receipt"
+    ]
   }
 }
