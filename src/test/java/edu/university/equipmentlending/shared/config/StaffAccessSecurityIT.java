@@ -48,6 +48,14 @@ class StaffAccessSecurityIT {
     }
 
     @Test
+    void packagedShellEntryDoesNotTriggerAnAuthenticationChallenge() throws Exception {
+        // The generated frontend file exists only in the delivery image. A 404 here proves
+        // that this source-only test reached resource resolution rather than Basic auth.
+        mvc.perform(get("/index.html"))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
     void missingCredentialCannotReadProtectedData() throws Exception {
         assertUnauthorized(mvc.perform(get("/api/equipment")), "/api/equipment");
     }

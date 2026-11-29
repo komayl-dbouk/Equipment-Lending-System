@@ -1,0 +1,80 @@
+import { expect, test } from '@playwright/test';
+
+const username = process.env.ELS_PACKAGED_STAFF_USER;
+const password = process.env.ELS_PACKAGED_STAFF_PASSWORD;
+
+if (!username || !password) {
+  throw new Error('Packaged release smoke requires isolated synthetic staff credentials.');
+}
+
+test('the packaged application serves only its allowlisted shell and static assets', async ({ page, request }) => {
+  const root = await request.get('/');
+  expect(root.status()).toBe(200);
+  expect(root.headers()['content-type']).toContain('text/html');
+  const html = await root.text();
+  const asset = html.match(/\/assets\/[^"']+\.js/)?.[0];
+  expect(asset).toBeTruthy();
+  const script = await request.get(asset!);
+  expect(script.status()).toBe(200);
+  expect(asset).toMatch(/-[A-Za-z0-9_-]+\.js$/);
+  expect(script.headers()['cache-control']).toContain('max-age=31536000');
+  expect(script.headers()['cache-control']).toContain('immutable');
+  expect(root.headers()['cache-control']).toContain('no-store');
+
+  for (const route of ['/overview', '/signin', '/equipment', '/students', '/loans']) {
+    const response = await request.get(route);
+    expect(response.status(), route).toBe(200);
+    expect(response.headers()['content-type'], route).toContain('text/html');
+  }
+  expect((await request.get('/not-an-allowlisted-route')).status()).toBe(401);
+  const api = await request.get('/api/equipment');
+  expect(api.status()).toBe(401);
+  expect(api.headers()['content-type']).toContain('application/json');
+});
+
+test('a real same-origin sign-in reaches the protected JSON API', async ({ page }) => {
+  await page.goto('/signin');
+  await page.getByLabel('Staff username').fill(username);
+  await page.getByLabel('Password', { exact: true }).fill(password);
+  const protectedRead = page.waitForResponse(response =>
+    response.url().endsWith('/api/equipment') && response.status() === 200);
+  await page.getByRole('button', { name: 'Sign in', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Keep good things moving.', exact: true })).toBeVisible();
+  const response = await protectedRead;
+  expect(response.headers()['content-type']).toContain('application/json');
+  const headers = await response.request().allHeaders();
+  expect(headers['sec-fetch-site']).toBe('same-origin');
+  expect(headers.authorization).toBe('Basic ' + Buffer.from(`${username}:${password}`, 'utf8').toString('base64'));
+});
+
+
+test('same-origin writes persist, API errors stay JSON, and assets stay bounded', async ({ page, request }) => {
+  await page.goto('/signin');
+  await page.getByLabel('Staff username').fill(username!);
+  await page.getByLabel('Password', { exact: true }).fill(password!);
+  await page.getByRole('button', { name: 'Sign in', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Keep good things moving.' })).toBeVisible();
+  const result = await page.evaluate(async ({ username, password }) => {
+    const headers = { Authorization: 'Basic ' + btoa(`${username}:${password}`), 'Content-Type': 'application/json' };
+    const created = await fetch('/api/equipment', { method: 'POST', credentials: 'omit', headers, body: JSON.stringify({ inventoryCode: 'ELS63-SMOKE', name: 'Packaged Camera', category: 'Media', description: null }) });
+    const value = await created.json();
+    const stored = await fetch('/api/equipment', { credentials: 'omit', headers });
+    const inventory = await stored.json();
+    const missing = await fetch('/api/not-a-real-endpoint', { credentials: 'omit', headers });
+    const removed = await fetch(`/api/equipment/${value.id}`, { method: 'DELETE', credentials: 'omit', headers });
+    const after = await fetch('/api/equipment', { credentials: 'omit', headers });
+    const remaining = await after.json();
+    return { created: created.status, stored: stored.status, value: inventory.find((item: {id: number}) => item.id === value.id), missing: missing.status, missingType: missing.headers.get('content-type'), removed: removed.status, after: after.status, retained: remaining.some((item: {id: number}) => item.id === value.id) };
+  }, { username: username!, password: password! });
+  expect(result).toMatchObject({ created: 201, stored: 200, value: { inventoryCode: 'ELS63-SMOKE', name: 'Packaged Camera' }, missing: 404, removed: 204, after: 200, retained: false });
+  expect(result.missingType).toContain('application/json');
+  const absent = await request.get('/assets/does-not-exist.js');
+  expect(absent.status()).toBe(404);
+  expect(absent.headers()['content-type']).not.toContain('text/html');
+  const html = await (await request.get('/')).text();
+  const entry = html.match(/\/assets\/[^"']+\.js/)![0];
+  const zlib = await import('node:zlib');
+  const compressed = zlib.gzipSync(await (await request.get(entry)).body()).length;
+  expect(compressed).toBeLessThanOrEqual(250 * 1024);
+  console.log(JSON.stringify({ entryGzipBytes: compressed, initialBudgetKiB: 250, sameOriginCrud: 'passed' }));
+});

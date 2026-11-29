@@ -1,0 +1,102 @@
+[CmdletBinding()]
+param(
+    [Parameter(Mandatory = $true)][string]$NodeExe,
+    [string]$Image = 'els63-package-test',
+    [ValidateRange(1024, 65535)][int]$Port = 18163,
+    [string]$BrowserChannel = 'chrome',
+    [string]$EvidencePath
+)
+
+$ErrorActionPreference = 'Stop'
+$repoRoot = (Resolve-Path (Join-Path $PSScriptRoot '../..')).Path
+$run = "els63-package-$PID"
+$network = "$run-net"
+$database = "$run-db"
+$application = "$run-app"
+$phase = 'image check'
+$dbPassword = [guid]::NewGuid().ToString('N')
+$staffPassword = [guid]::NewGuid().ToString('N')
+$curlCommand = if ($env:OS -eq 'Windows_NT') { 'curl.exe' } else { 'curl' }
+$old = @{}
+$settings = @{
+    ELS_PACKAGED_BASE_URL = "http://127.0.0.1:$Port"
+    ELS_PACKAGED_STAFF_USER = 'els63-synthetic-staff'
+    ELS_PACKAGED_STAFF_PASSWORD = $staffPassword
+    ELS_BROWSER_CHANNEL = $BrowserChannel
+}
+foreach ($name in $settings.Keys) {
+    $old[$name] = [Environment]::GetEnvironmentVariable($name, 'Process')
+    [Environment]::SetEnvironmentVariable($name, $settings[$name], 'Process')
+}
+try {
+    docker image inspect $Image *> $null
+    if ($LASTEXITCODE -ne 0) { throw "Required packaged image '$Image' is unavailable." }
+    $phase = 'network and database startup'
+    docker network create $network *> $null
+    if ($LASTEXITCODE -ne 0) { throw 'Could not create the owned smoke-test network.' }
+    docker run -d --name $database --network $network --network-alias postgres `
+        -e POSTGRES_DB=els63_smoke -e POSTGRES_USER=els63_app -e "POSTGRES_PASSWORD=$dbPassword" `
+        postgres:17.5-alpine *> $null
+    if ($LASTEXITCODE -ne 0) { throw 'Could not start the owned PostgreSQL container.' }
+    for ($attempt = 0; $attempt -lt 60; $attempt++) {
+        docker exec $database pg_isready -U els63_app -d els63_smoke *> $null
+        if ($LASTEXITCODE -eq 0) { break }
+        Start-Sleep -Milliseconds 500
+    }
+    if ($LASTEXITCODE -ne 0) { throw 'Owned PostgreSQL did not become ready.' }
+    $phase = 'packaged application startup'
+    docker run -d --name $application --network $network -p "127.0.0.1:$Port`:8080" `
+        -e ELS_DB_URL=jdbc:postgresql://postgres:5432/els63_smoke -e ELS_DB_USERNAME=els63_app -e "ELS_DB_PASSWORD=$dbPassword" `
+        -e ELS_STAFF_USERNAME=$($settings.ELS_PACKAGED_STAFF_USER) -e "ELS_STAFF_PASSWORD=$staffPassword" `
+        -e "ELS_TRUSTED_APP_ORIGIN=$($settings.ELS_PACKAGED_BASE_URL)" $Image *> $null
+    if ($LASTEXITCODE -ne 0) { throw 'Could not start the packaged application container.' }
+    $phase = 'packaged application readiness'
+    $ready = $false
+    for ($attempt = 0; $attempt -lt 120; $attempt++) {
+        & $curlCommand --fail --silent --max-time 2 "$($settings.ELS_PACKAGED_BASE_URL)/actuator/health" *> $null
+        if ($LASTEXITCODE -eq 0) { $ready = $true; break }
+        Start-Sleep -Milliseconds 500
+    }
+    if (-not $ready) { throw 'Packaged application did not become healthy.' }
+    $phase = 'packaged browser assertions'
+    Push-Location (Join-Path $repoRoot 'frontend')
+    try {
+        $previousErrorActionPreference = $ErrorActionPreference
+        $ErrorActionPreference = 'Continue'
+        $playwrightOutput = & $NodeExe node_modules/@playwright/test/cli.js test -c playwright.packaged.config.ts --reporter=line 2>&1
+        $playwrightExitCode = $LASTEXITCODE
+        $ErrorActionPreference = $previousErrorActionPreference
+        if ($EvidencePath) {
+            $playwrightOutput | Set-Content -LiteralPath ((Join-Path $repoRoot $EvidencePath) + '.log') -Encoding utf8
+        }
+        $playwrightOutput | Write-Output
+        if ($playwrightExitCode -ne 0) { throw 'Packaged same-origin browser smoke failed.' }
+    } finally { Pop-Location }
+    if ($EvidencePath) {
+        $destination = Join-Path $repoRoot $EvidencePath
+        $parent = Split-Path -Parent $destination
+        New-Item -ItemType Directory -Force $parent | Out-Null
+        [IO.File]::WriteAllText($destination, (@{
+            card = 'ELS-63'; status = 'passed'; image = $Image
+            assertions = @('allowlisted shell routes and assets', 'unknown route rejected', 'unauthenticated JSON API challenge', 'real same-origin staff sign-in', 'same-origin persisted equipment CRUD', 'JSON API and missing-asset 404s', 'shell no-store and immutable fingerprinted assets', 'initial JavaScript gzip budget')
+        } | ConvertTo-Json -Depth 3), [Text.UTF8Encoding]::new($false))
+    }
+    Write-Output 'PASS: packaged same-origin shell/assets, protected JSON API, rejected unknown route, real sign-in/CRUD, cache headers and bundle budget.'
+} catch {
+    if ($EvidencePath) {
+        $destination = Join-Path $repoRoot $EvidencePath
+        $parent = Split-Path -Parent $destination
+        New-Item -ItemType Directory -Force $parent | Out-Null
+        if ($phase -eq 'packaged application readiness') {
+            docker logs $application 2>&1 | Set-Content -LiteralPath ($destination + '.app.log') -Encoding utf8
+        }
+        [IO.File]::WriteAllText($destination, (@{
+            card = 'ELS-63'; status = 'failed'; phase = $phase; failureType = $_.Exception.GetType().Name
+        } | ConvertTo-Json), [Text.UTF8Encoding]::new($false))
+    }
+    throw
+} finally {
+    docker rm -f $application $database *> $null
+    docker network rm $network *> $null
+    foreach ($name in $old.Keys) { [Environment]::SetEnvironmentVariable($name, $old[$name], 'Process') }
+}
