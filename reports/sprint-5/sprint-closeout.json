@@ -139,9 +139,9 @@
   "provenance": "Feedback is confirmed project-lead reflection, not an invented meeting or independent member quotations. Sprint closure does not claim completion of external acceptance/submission.",
   "documentValidation": {
     "canonicalReport": "reports/final-report.md",
-    "canonicalReportSha256": "e4e2f1f8b23aa1d8bbc8bb6289bd299c168051fb547ba96815ebf01dce23d084",
+    "canonicalReportSha256": "bf4822d0fda38ed3733e9eaee51d49f22fd39d381cb9729f342298f2f2aaa2cc",
     "pdf": "output/pdf/equipment-lending-report.pdf",
-    "pdfSha256": "b4743afab12924f130ae732eacfa9806fbf541e2d12f5bf80d57d86f6c16aa3a",
+    "pdfSha256": "0197261f99f7b2ee91f37c78497dd68a7c483748eb1c0307b2a10bc5951ce1cb",
     "pages": 17,
     "renderedPagesVisuallyInspected": true,
     "checks": [
@@ -152,6 +152,13 @@
       "No execution-date PDF metadata",
       "Git whitespace and explicit staging reviewed"
     ],
-    "runtimeValidation": "No new runtime tests for documentation-only edits; verified merged application CI is identified separately."
+    "runtimeValidation": "No new runtime tests for documentation-only edits; verified merged application CI is identified separately.",
+    "coverUpdate": {
+      "logo": "reports/assets/usj-logo.png",
+      "officialSource": "https://usj.edu.lb/logos/png/usj.png",
+      "logoSha256": "93e0a9841e61ce3884a008cbf6cbf3e0f4693aea0dd2b8ba47a7e6acd8d169e7",
+      "change": "Added institutional logo to cover; removed report owner and assigned reviewer labels while preserving team authorship.",
+      "scope": "Current presentation update after Sprint 5 closure; confirmed effort, historical review evidence and closure facts unchanged."
+    }
   }
 }

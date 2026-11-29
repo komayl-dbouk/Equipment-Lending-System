@@ -1,6 +1,8 @@
 # University Equipment Lending System Software Engineering Report
 
-Team: Hussein Chreif, Mostafa Younes, Komayl Dbouk and Hussein Chalhoub. Report owner: Hussein Chreif. Assigned reviewer: Hussein Chalhoub.
+![USJ logo](assets/usj-logo.png)
+
+Team: Hussein Chreif, Mostafa Younes, Komayl Dbouk and Hussein Chalhoub.
 
 ## Summary and evidence boundary
 

@@ -1,0 +1,5 @@
+# Report presentation update
+
+The lead requested the USJ logo in the final PDF and removal of the report-owner and reviewer names from its attribution line. The canonical Markdown now includes the official institutional logo and retains the four-member team credit without those role labels. Historical engineering review records and confirmed effort/closure evidence remain unchanged.
+
+The original logo bytes were obtained from the official USJ identity page/image, with source and SHA-256 preserved in reports/assets/README.md. The renderer places that canonical image on the cover once at its original aspect ratio. The PDF was regenerated and all 17 rendered pages inspected; source/PDF hashes were refreshed in the closeout ledger. Text checks confirm removal of the role labels, preservation of all team credits, one cover image, source-hash agreement and no execution-date metadata. No product behavior or runtime-test result is changed or newly claimed. The change uses ELS-67-report-cover and the normal human-review PR workflow.

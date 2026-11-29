@@ -104,11 +104,19 @@ def render(source, destination):
     source, destination = source.resolve(), destination.resolve()
     destination.parent.mkdir(parents=True, exist_ok=True)
     text = source.read_text(encoding='utf-8')
-    story = [Spacer(1, 90), Paragraph('CAMPUS EQUIPMENT<br/>LENDING SYSTEM', styles['CoverTitle']), Paragraph('Software engineering project report', styles['CoverSub']), Paragraph('Hussein Chreif · Mostafa Younes<br/>Komayl Dbouk · Hussein Chalhoub', styles['CoverSub']), Spacer(1, 22), Paragraph('A staff web application built through iterative requirements, object-oriented design, reviewed agentic implementation and independent verification.', styles['BodyReport']), Spacer(1, 20), Paragraph('<link color="#086457" href="https://github.com/komayl-dbouk/Equipment-Lending-System">GitHub repository: komayl-dbouk/Equipment-Lending-System</link>', styles['BodyReport']), Paragraph('One Moodle PDF plus the repository. Human acceptance and the actual submission receipt remain separate from automated test evidence.', styles['CaptionReport']), PageBreak()]
+    cover_logo = re.search(r'^!\[USJ logo\]\(([^)]+)\)\s*$', text, re.MULTILINE)
+    story = [Spacer(1, 22 if cover_logo else 90)]
+    if cover_logo:
+        logo_path = (source.parent / cover_logo[1]).resolve()
+        logo_width, logo_height = ImageReader(str(logo_path)).getSize()
+        logo = Image(str(logo_path), width=260, height=260 * logo_height / logo_width)
+        logo.hAlign = 'LEFT'
+        story.extend([logo, Spacer(1, 28)])
+    story.extend([Paragraph('CAMPUS EQUIPMENT<br/>LENDING SYSTEM', styles['CoverTitle']), Paragraph('Software engineering project report', styles['CoverSub']), Paragraph('Hussein Chreif · Mostafa Younes<br/>Komayl Dbouk · Hussein Chalhoub', styles['CoverSub']), Spacer(1, 22), Paragraph('A staff web application built through iterative requirements, object-oriented design, reviewed agentic implementation and independent verification.', styles['BodyReport']), Spacer(1, 20), Paragraph('<link color="#086457" href="https://github.com/komayl-dbouk/Equipment-Lending-System">GitHub repository: komayl-dbouk/Equipment-Lending-System</link>', styles['BodyReport']), Paragraph('One Moodle PDF plus the repository. Human acceptance and the actual submission receipt remain separate from automated test evidence.', styles['CaptionReport']), PageBreak()])
     lines = text.splitlines(); index = 0
     while index < len(lines):
         line = lines[index].strip(); index += 1
-        if not line or line.startswith('# '): continue
+        if not line or line.startswith('# ') or (cover_logo and line == cover_logo[0].strip()): continue
         if line.startswith('```'):
             language = line[3:]; block = []
             while index < len(lines) and not lines[index].strip().startswith('```'): block.append(lines[index]); index += 1
