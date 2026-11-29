@@ -7,13 +7,13 @@ application actually exposes.
 
 ## Runtime and delivery boundary
 
-The local base URL is `http://localhost:8080`; every data route starts with `/api` and uses
+The local base URL is `http://127.0.0.1:8080`. Every data route starts with `/api` and uses
 JSON, except a successful equipment deletion, which has no response body. Every `/api/**`
 operation requires the single staff HTTP Basic credential supplied through
 `ELS_STAFF_USERNAME` and `ELS_STAFF_PASSWORD`. Missing or invalid credentials return the same
 six-field `401 UNAUTHORIZED` body and do not enter a controller. The application refuses to
-start when either credential setting is missing or blank. The exact public exception is
-`/actuator/health`, which returns sanitized status without component details.
+start when either credential setting is missing or blank. The frontend serves the public staff
+shell and fingerprinted assets. Public `/actuator/health` returns sanitized status without component details.
 
 The server is stateless and does not create a login session or cookie. Browser-shaped `/api/**`
 requests are checked before authentication: Cookie-bearing requests, foreign/null Origin,

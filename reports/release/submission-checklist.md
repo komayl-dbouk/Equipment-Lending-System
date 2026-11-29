@@ -23,10 +23,10 @@ Before final handoff, verify `SHA256SUMS`, inspect the manifest/member list, con
 
 ## Confirmed preparation
 
-- [x] Submission owner identified; backend source candidate format chosen for review.
+- [x] Submission owner identified and integrated source candidate format verified.
 - [x] Exact-runtime reference inventory and original embedded materials assembled; redistributed Wrapper materials checked.
 - [x] Reproducible explicit-revision export and rejection tests implemented; actual candidate inspection recorded in closeout evidence.
-- [x] Report acceptance and rehearsal coverage recorded with their project-lead-confirmed provenance.
+- [x] Historical backend report acceptance and rehearsal coverage recorded with their project-lead-confirmed provenance.
 - [x] Sprint 4 approximate actual effort, lead reflection and owned improvement explicitly confirmed by the project lead.
 
 ## External steps before submission
