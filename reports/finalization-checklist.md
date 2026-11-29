@@ -43,3 +43,10 @@ Sprints 2/3 use project-lead-confirmed approximate actual member totals, not ind
 Keep source, environment, commands, results, failures/corrections and CI together. Local packaged-JAR acceptance, ordinary Docker and remote/browser limits remain distinct. Old failed-run resource absence on this engine does not establish cleanup on another workstation. Never reset/prune unrelated resources.
 
 Validate final links/anchors, reference rows, arithmetic, sources, diagrams and status consistency. A later DOCX/PDF export must come from the agreed reviewed source and be visually inspected; none is claimed here. Keep the original assignment local/untracked, unignored and outside submission archives. Use no execution-date stamps in document names/prose; necessary synthetic business-date fixtures remain distinct.
+
+
+## Current frontend and Moodle handoff
+
+ELS-67 consolidates the remaining frontend/delivery work; ELS-59/61/62/64/65/66 are retained as superseded historical cards. The original backend confirmations above remain historical. Current technical acceptance is in reports/sprint-5/els-67-evidence.md. The canonical report is reports/final-report.md; its inspected PDF is output/pdf/equipment-lending-report.pdf.
+
+Confirmed delivery instruction: Moodle receives one final-report PDF; the GitHub repository contains source, tests, project artifacts, build/run README and meaningful history. A working presentation/demo is required. No official deadline time, instructor account/access result, frontend rehearsal/member feedback, Sprint 5 actual hours, final human review or upload receipt is inferred. The lead must verify the final reviewed source/CI and PDF, confirm instructor access and authorize the actual Moodle upload. Record the receipt only after submission succeeds. Preparing a candidate does not close these gates.

@@ -90,9 +90,9 @@ export default function EquipmentWorkspace() {
   const categories = useMemo(() => [...new Set((items ?? []).map(item => item.category))].sort((a, b) => a.localeCompare(b, 'en')), [items]);
   const filtered = useMemo(() => (items ?? []).filter(item => {
     const term = search.trim().toLocaleLowerCase('en');
-    return (!term || `${item.name} ${item.inventoryCode} ${item.category}`.toLocaleLowerCase('en').includes(term)) &&
+    return (!params.get('equipmentId') || item.id === params.get('equipmentId')) && (!term || `${item.name} ${item.inventoryCode} ${item.category}`.toLocaleLowerCase('en').includes(term)) &&
       (!category || item.category === category) && (availability === 'all' || item.available === (availability === 'available'));
-  }).sort((a, b) => a.name.localeCompare(b.name, 'en') || a.inventoryCode.localeCompare(b.inventoryCode, 'en') || (BigInt(a.id) < BigInt(b.id) ? -1 : BigInt(a.id) > BigInt(b.id) ? 1 : 0)), [items, search, category, availability]);
+  }).sort((a, b) => a.name.localeCompare(b.name, 'en') || a.inventoryCode.localeCompare(b.inventoryCode, 'en') || (BigInt(a.id) < BigInt(b.id) ? -1 : BigInt(a.id) > BigInt(b.id) ? 1 : 0)), [items, search, category, availability, params]);
   const pageCount = Math.ceil(filtered.length / PAGE_SIZE), currentPage = Math.min(page, Math.max(0, pageCount - 1));
   const changeFilter = (change: () => void) => { change(); setPage(0); };
   function openEditor(item: Item | null) {
@@ -161,6 +161,7 @@ export default function EquipmentWorkspace() {
   return <><header className="page-header"><p className="eyebrow">Equipment desk</p><h1 id="equipment-page-heading" tabIndex={-1}>Equipment</h1><p>Find and maintain items staff lend to students. Availability reflects current loans; it is not a reservation.</p></header>
     <div className="equipment-heading"><div><h2>Inventory catalogue</h2><p className="muted">Category illustrations are not photographs of individual items.</p></div><div className="equipment-heading-actions"><button className="equipment-secondary" onClick={() => void load(true)}>Refresh inventory</button><Button onClick={() => openEditor(null)}>Add equipment</Button></div></div>
     {notice && <LiveNotice>{notice}</LiveNotice>}
+    {params.has('equipmentId') && <p className="equipment-scope">Showing the item selected from lending history. <button className="loan-text-button" onClick={() => setParams(previous => { const next = new URLSearchParams(previous); next.delete('equipmentId'); return next; })}>Show all equipment</button></p>}
     {loading && !items ? <LoadingState label="Loading inventory" /> : readError ? <section className="state-panel" role="alert"><h2>Inventory unavailable</h2><p>{readError} No complete inventory can be shown.</p><Button onClick={() => void load(true)}>Try again</Button></section> : items && <>
       <div className="equipment-filters"><label>Search loaded equipment<input type="search" value={search} onChange={event => changeFilter(() => setSearch(event.target.value))} placeholder="Name, code or category" /></label>
         <label>Category<select value={category} onChange={event => changeFilter(() => setCategory(event.target.value))}><option value="">All categories</option>{categories.map(value => <option key={value} value={value}>{value}</option>)}</select></label>

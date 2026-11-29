@@ -1,0 +1,77 @@
+{
+  "browser": "158.0.8127.37",
+  "results": [
+    {
+      "screen": "Overview",
+      "width": 360,
+      "violations": [],
+      "passedRules": 22
+    },
+    {
+      "screen": "Equipment",
+      "width": 360,
+      "violations": [],
+      "passedRules": 25
+    },
+    {
+      "screen": "Students",
+      "width": 360,
+      "violations": [],
+      "passedRules": 27
+    },
+    {
+      "screen": "Loans",
+      "width": 360,
+      "violations": [],
+      "passedRules": 26
+    },
+    {
+      "screen": "Overview",
+      "width": 768,
+      "violations": [],
+      "passedRules": 22
+    },
+    {
+      "screen": "Equipment",
+      "width": 768,
+      "violations": [],
+      "passedRules": 25
+    },
+    {
+      "screen": "Students",
+      "width": 768,
+      "violations": [],
+      "passedRules": 27
+    },
+    {
+      "screen": "Loans",
+      "width": 768,
+      "violations": [],
+      "passedRules": 26
+    },
+    {
+      "screen": "Overview",
+      "width": 1440,
+      "violations": [],
+      "passedRules": 22
+    },
+    {
+      "screen": "Equipment",
+      "width": 1440,
+      "violations": [],
+      "passedRules": 25
+    },
+    {
+      "screen": "Students",
+      "width": 1440,
+      "violations": [],
+      "passedRules": 27
+    },
+    {
+      "screen": "Loans",
+      "width": 1440,
+      "violations": [],
+      "passedRules": 26
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "card": "ELS-67",
+  "baseRevision": "d6ecc72",
+  "sourceHashConvention": "UTF-8 text with CRLF normalized to LF; PDF/PNGs use exact bytes",
+  "checks": {
+    "frontendTests": 84,
+    "controlledBrowserChecks": 17,
+    "packagedBrowserChecks": 16,
+    "axeScreenWidthScans": 24,
+    "axeViolations": 0,
+    "mavenUnitControllerTests": 200,
+    "mavenPostgreSqlTests": 201,
+    "helperTests": 15,
+    "sourceGuardTests": 10,
+    "pdfPages": 15
+  },
+  "reportSourceSha256": "5911035582cf796262e8742778039895aa298fc951b4f420240b7d3f8c71841c",
+  "sourceAndArtifactSha256": {
+    "frontend/src/features/loans/BorrowForm.tsx": "d02b5e39b0489a384901059c80430d639355ed0cff15c8a77c78d9130fda4109",
+    "frontend/src/features/loans/LoanDesk.tsx": "91d9901834290cb7bafdb3f57742b425282fc37e94305d4ceae4ba172a5c2ca7",
+    "frontend/src/features/loans/LoanForms.test.tsx": "4be4c67f45591555db26703e6668bca36ee56fc769aeb8354d0449121d5d4fcb",
+    "frontend/src/features/loans/loans.css": "11bbc2d805716317ccb6380bb26371af589809995af4894eec0e0e4a5f96b01f",
+    "frontend/src/features/loans/model.test.ts": "f52cd09679838eb1865e30c92d08f7c715a316bfa94a6d685b0bff9b305219d0",
+    "frontend/src/features/loans/model.ts": "0abb9613d5f907c9c4ea2e00e13707e8f21f114d37d80bfc909fc250719eb1d0",
+    "frontend/src/features/loans/ReturnForm.tsx": "17bf2e929db78d00fbfa3a8d21b9cf222b47abced2f8cdefaef46289c31140d3",
+    "frontend/src/features/loans/useLoanDesk.ts": "8edb5c4c6a695fb5b94dd8ac9103560ed7e2f0d2570879f20f4a520fa533a554",
+    "frontend/src/styles.css": "4ae7754719d6b7f4aebb2289eb8cb496c365cc669248ab58ff96f938e440e17e",
+    "frontend/src/features/overview/Overview.tsx": "bd3cf11357c7d0a9f0ac4777e8071120b0b506021b29f5338404d0b731955a47",
+    "frontend/src/features/equipment/EquipmentWorkspace.tsx": "d47231229cb830fdb88d3c309d480c7650b05cb035397f9bc3cdcaa9b386f629",
+    "frontend/browser/lending-release.spec.ts": "a49b676efcd063c31a353602c95984124841fb2bf2bbfdec06d1308696203181",
+    "reports/final-report.md": "5911035582cf796262e8742778039895aa298fc951b4f420240b7d3f8c71841c",
+    "output/pdf/equipment-lending-report.pdf": "844b19fc81dbf808672efa53e904d9479290f72047bdee996e1e55b304f10ad8",
+    "reports/sprint-5/els67-layouts/equipment-768-firefox-packaged.png": "ea5f07e06d00a80736d9ab2f51d9684e6c92cb4b954743741e194bb250831086",
+    "reports/sprint-5/els67-layouts/loans-1440-chrome-packaged.png": "d9d1b3df1cfb3a531efab4f54db666e1f773b6ded48c58c20be487e008fe1218",
+    "reports/sprint-5/els67-layouts/loans-360-chrome-packaged.png": "0b4cef0dce9de0ae2a9f814a43beb845dd795e056a1b2943b2e22433d2332daf",
+    "reports/sprint-5/els67-layouts/overview-1440-chrome-packaged.png": "36cafbf1691ca68ccbc0208c3d6e4a2b1d6617399e2c46979fefc5e85ce75069",
+    "reports/sprint-5/els67-layouts/overview-360-firefox-packaged.png": "389079a765c9c683adaf7b8807e230c672d8207075caf516f7f8deeeed10a58e",
+    "reports/sprint-5/els67-layouts/students-360-firefox-packaged.png": "aea51e3d3fcc70aaf6ebdfbaf87cbb29746fff6c217ff97e0bfd013f7ec5162e"
+  }
+}

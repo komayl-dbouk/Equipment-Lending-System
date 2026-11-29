@@ -75,7 +75,9 @@ jobs:
         run: docker build -t els-demo-ci-app .
       - name: Install browser for packaged same-origin smoke
         working-directory: frontend
-        run: npx playwright install --with-deps chromium
+        run: |
+          npx playwright install --with-deps chromium firefox
+          npm install --prefix ../target/audit --no-save --package-lock=false --no-audit --no-fund axe-core@4.14.1
       - name: Verify packaged same-origin staff shell
         shell: pwsh
         run: ./tools/validation/run-packaged-browser-smoke.ps1 -NodeExe (Get-Command node).Source -Image els-demo-ci-app -Port 18163 -BrowserChannel '' -EvidencePath target/els63-packaged-browser-results.json

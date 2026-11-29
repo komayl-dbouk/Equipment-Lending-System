@@ -4,7 +4,10 @@ param(
     [string]$Image = 'els63-package-test',
     [ValidateRange(1024, 65535)][int]$Port = 18163,
     [string]$BrowserChannel = 'chrome',
-    [string]$EvidencePath
+    [string]$EvidencePath,
+    [string]$AuditScript,
+    [switch]$AuditOnly,
+    [string]$Grep
 )
 
 $ErrorActionPreference = 'Stop'
@@ -19,6 +22,9 @@ $staffPassword = [guid]::NewGuid().ToString('N')
 $curlCommand = if ($env:OS -eq 'Windows_NT') { 'curl.exe' } else { 'curl' }
 $old = @{}
 $settings = @{
+    ELS_PACKAGED_DB_CONTAINER = $database
+    ELS_PACKAGED_DB_USER = 'els63_app'
+    ELS_PACKAGED_DB_NAME = 'els63_smoke'
     ELS_PACKAGED_BASE_URL = "http://127.0.0.1:$Port"
     ELS_PACKAGED_STAFF_USER = 'els63-synthetic-staff'
     ELS_PACKAGED_STAFF_PASSWORD = $staffPassword
@@ -58,12 +64,15 @@ try {
         Start-Sleep -Milliseconds 500
     }
     if (-not $ready) { throw 'Packaged application did not become healthy.' }
+    if (-not $AuditOnly) {
     $phase = 'packaged browser assertions'
     Push-Location (Join-Path $repoRoot 'frontend')
     try {
         $previousErrorActionPreference = $ErrorActionPreference
         $ErrorActionPreference = 'Continue'
-        $playwrightOutput = & $NodeExe node_modules/@playwright/test/cli.js test -c playwright.packaged.config.ts --reporter=line 2>&1
+        $browserArgs = @('node_modules/@playwright/test/cli.js', 'test', '-c', 'playwright.packaged.config.ts', '--reporter=line')
+        if ($Grep) { $browserArgs += @('--grep', $Grep) }
+        $playwrightOutput = & $NodeExe @browserArgs 2>&1
         $playwrightExitCode = $LASTEXITCODE
         $ErrorActionPreference = $previousErrorActionPreference
         if ($EvidencePath) {
@@ -72,16 +81,23 @@ try {
         $playwrightOutput | Write-Output
         if ($playwrightExitCode -ne 0) { throw 'Packaged same-origin browser smoke failed.' }
     } finally { Pop-Location }
+    }
+    if ($AuditOnly -and -not $AuditScript) { throw 'AuditOnly requires an audit script.' }
+    if ($AuditScript) {
+        $phase = 'frontend performance audit'
+        & $NodeExe $AuditScript
+        if ($LASTEXITCODE -ne 0) { throw 'Frontend audit failed.' }
+    }
     if ($EvidencePath) {
         $destination = Join-Path $repoRoot $EvidencePath
         $parent = Split-Path -Parent $destination
         New-Item -ItemType Directory -Force $parent | Out-Null
         [IO.File]::WriteAllText($destination, (@{
-            card = 'ELS-63'; status = 'passed'; image = $Image
-            assertions = @('allowlisted shell routes and assets', 'unknown route rejected', 'unauthenticated JSON API challenge', 'real same-origin staff sign-in', 'same-origin persisted equipment CRUD', 'JSON API and missing-asset 404s', 'shell no-store and immutable fingerprinted assets', 'initial JavaScript gzip budget')
+            card = 'ELS-63'; status = 'passed'; image = $Image; auditOnly = [bool]$AuditOnly; testFilter = $Grep
+            assertions = if ($AuditOnly) { @('Lighthouse audit only; browser suite was not executed in this invocation') } else { @('allowlisted shell routes and assets', 'unknown route rejected', 'unauthenticated JSON API challenge', 'real same-origin staff sign-in', 'same-origin persisted equipment CRUD', 'JSON API and missing-asset 404s', 'shell no-store and immutable fingerprinted assets', 'initial JavaScript gzip budget', 'packaged lending and persisted-state acceptance in Chrome/Firefox') }
         } | ConvertTo-Json -Depth 3), [Text.UTF8Encoding]::new($false))
     }
-    Write-Output 'PASS: packaged same-origin shell/assets, protected JSON API, rejected unknown route, real sign-in/CRUD, cache headers and bundle budget.'
+    Write-Output 'PASS: requested packaged browser/audit phase completed; inspect its scoped result record.'
 } catch {
     if ($EvidencePath) {
         $destination = Join-Path $repoRoot $EvidencePath

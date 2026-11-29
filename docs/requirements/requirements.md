@@ -80,3 +80,8 @@ Version history: v1 establishes the agreed behavioral baseline. Feature implemen
 PostgreSQL execution, review state and unresolved gaps are maintained in
 [requirements traceability](traceability.md). ELS-37 aligns the explanatory API and diagrams
 without changing these requirements or application behavior.
+
+
+## Staff frontend increment
+
+The delivered staff frontend adds authenticated sign-in, live summaries, equipment/student workspaces, reviewed borrowing/return and overdue/history over existing endpoints. ELS-67 preserves the consolidated acceptance: exact IDs/dates, explicit uncertain outcomes, responsive keyboard/reduced-motion behavior, real packaged two-engine/SQL checks and honest partial states. No account portal, reservations, fines, notifications or new business rule is introduced.

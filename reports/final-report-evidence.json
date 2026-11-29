@@ -759,5 +759,22 @@
     "confirmation": "Explicit project-conversation approval by Hussein Chreif of proposed approximate actuals, lead reflection and owned improvement.",
     "noticesScope": "71 runtime-reference artifacts plus redistributed Maven Wrapper; source candidate excludes runtime/JRE/container/database binaries.",
     "submission": "not performed; official channel/time/access and actual receipt remain unverified"
+  },
+  "frontendIncrement": {
+    "card": "ELS-67",
+    "baseRevision": "d6ecc72",
+    "canonicalReport": "reports/final-report.md",
+    "renderedReport": "output/pdf/equipment-lending-report.pdf",
+    "evidence": "reports/sprint-5/els-67-evidence.md",
+    "checks": {
+      "frontendTests": 84,
+      "controlledBrowserTests": 17,
+      "packagedChromeFirefoxTests": 16,
+      "mavenUnitControllerTests": 200,
+      "mavenPostgreSqlTests": 201,
+      "helperTests": 15,
+      "sourceGuardTests": 10
+    },
+    "humanBoundary": "Earlier backend report/rehearsal confirmations are historical; new frontend effort, member observations, rehearsal, human peer approval and Moodle receipt require actual confirmation."
   }
 }

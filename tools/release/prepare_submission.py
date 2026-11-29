@@ -1,4 +1,4 @@
-"""Export and inspect a backend source candidate from one explicit Git commit."""
+"""Export and inspect an application source candidate from one explicit Git commit."""
 import argparse
 import hashlib
 import io
@@ -87,7 +87,7 @@ def prepare(repo, revision, output):
     archive = git(repo, '-c', 'core.autocrlf=false', '-c', 'core.eol=lf', 'archive', '--format=zip', commit)
     inspect_archive(archive, files)
     manifest = {'schema': 'els-source-candidate-v1', 'status': 'candidate, not submitted or declared a final release',
-                'scope': 'Backend source, team-authored documentation/slides and Maven Wrapper; no application runtime/JRE/image.',
+                'scope': 'Application and frontend source, team-authored report/documentation/slides and Maven Wrapper; no application runtime/JRE/image.',
                 'sourceRevision': commit, 'sourceTree': tree, 'archive': 'equipment-lending-source.zip',
                 'archiveSha256': sha(archive), 'memberCount': len(files),
                 'noticeInventorySha256': files['third-party-licenses/inventory.json']['sha256'],
