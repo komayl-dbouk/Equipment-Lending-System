@@ -1,0 +1,157 @@
+{
+  "card": "ELS-67",
+  "sprint": {
+    "id": 5,
+    "boardId": 34,
+    "name": "ELS Sprint 5 - Polished staff web experience",
+    "state": "closed",
+    "closure": "Explicitly requested by Hussein Chreif; closed through Jira and independently read back."
+  },
+  "technicalBaseline": {
+    "revision": "efe7c2351bfcc162974ebe5a3a440a974da56f25",
+    "ci": "https://github.com/komayl-dbouk/Equipment-Lending-System/actions/runs/46282135715/job/141406479449",
+    "status": "success",
+    "scope": "Merged application plus readiness fix; this documentation closeout is a separate follow-up."
+  },
+  "effort": {
+    "basis": "Project-lead-confirmed reconstructed approximate actual member totals, including prompting, implementation, corrections, review, testing and documentation; not independently logged sessions or per-card worklogs.",
+    "confirmation": "Hussein Chreif explicitly answered Confirm this record after reviewing the proposed hours, lead feedback and owned improvement.",
+    "actualHours": {
+      "Hussein Chreif": 16,
+      "Komayl Dbouk": 6,
+      "Mostafa Younes": 5,
+      "Hussein Chalhoub": 8
+    },
+    "totalHours": 35
+  },
+  "leadFeedback": "The frontend completed the staff workflow, and separate containers improved deployment clarity. Consolidation helped finish the remaining scope. Integration corrections and ambiguous browser-test readiness caused rework; checking merged-main CI and repeating the affected checks improved confidence.",
+  "improvement": {
+    "action": "Chalhoub maintains route-specific browser checks and release evidence; Chreif verifies merged-main CI, the reviewed PDF and instructor access before submission.",
+    "owners": [
+      "Hussein Chalhoub",
+      "Hussein Chreif"
+    ],
+    "completionCheck": "The next submission handoff records exact source revision, successful merged CI, inspected PDF/source hashes and an actual instructor-access result before upload."
+  },
+  "scope": {
+    "originalPoints": 63,
+    "consolidatedSubmissionFollowupPoints": 1,
+    "followupPoints": 8,
+    "finalPoints": 72,
+    "doneCards": 11,
+    "superseded": [
+      "ELS-59",
+      "ELS-61",
+      "ELS-62",
+      "ELS-64",
+      "ELS-65",
+      "ELS-66"
+    ],
+    "interpretation": "Final relative scope includes carried-forward scope and later changes. Superseded originals are excluded from the final active total. Points are not hours, original commitment throughput or measured AI productivity.",
+    "fieldCorrection": "Existing ELS-68=5 and ELS-69=3 values were moved from Story point estimate to this board's Story Points field without changing the estimates."
+  },
+  "issues": [
+    {
+      "key": "ELS-53",
+      "summary": "Design the premium staff experience and approve the frontend contract",
+      "status": "Done",
+      "assignee": "Hussein Chreif",
+      "storyPoints": 5
+    },
+    {
+      "key": "ELS-54",
+      "summary": "Provide bounded student search and frontend-ready data contracts",
+      "status": "Done",
+      "assignee": "Dbouk Komayl (El)",
+      "storyPoints": 5
+    },
+    {
+      "key": "ELS-55",
+      "summary": "Build the responsive frontend foundation and shared design system",
+      "status": "Done",
+      "assignee": "Hussein Chalhoub",
+      "storyPoints": 5
+    },
+    {
+      "key": "ELS-56",
+      "summary": "Integrate secure staff sign-in and a typed resilient API client",
+      "status": "Done",
+      "assignee": "Hussein Chalhoub",
+      "storyPoints": 5
+    },
+    {
+      "key": "ELS-57",
+      "summary": "Create the polished equipment catalogue and inventory workspace",
+      "status": "Done",
+      "assignee": "Dbouk Komayl (El)",
+      "storyPoints": 5
+    },
+    {
+      "key": "ELS-58",
+      "summary": "Build the searchable student directory and borrower editor",
+      "status": "Done",
+      "assignee": "Mostafa Younes",
+      "storyPoints": 5
+    },
+    {
+      "key": "ELS-60",
+      "summary": "Create the striking live dashboard and actionable staff overview",
+      "status": "Done",
+      "assignee": "Hussein Chreif",
+      "storyPoints": 5
+    },
+    {
+      "key": "ELS-63",
+      "summary": "Package and continuously verify the same-origin frontend release",
+      "status": "Done",
+      "assignee": "Hussein Chalhoub",
+      "storyPoints": 5
+    },
+    {
+      "key": "ELS-67",
+      "summary": "Complete lending workflows, frontend acceptance and final delivery handoff",
+      "status": "Done",
+      "assignee": "Hussein Chreif",
+      "storyPoints": 24
+    },
+    {
+      "key": "ELS-68",
+      "summary": "Separate frontend and backend Docker delivery",
+      "status": "Done",
+      "assignee": "Hussein Chreif",
+      "storyPoints": 5
+    },
+    {
+      "key": "ELS-69",
+      "summary": "Fix recurring desktop navigation contrast failure",
+      "status": "Done",
+      "assignee": "Hussein Chreif",
+      "storyPoints": 3
+    }
+  ],
+  "remainingExternalRecords": [
+    "Frontend member usability observations and new rehearsal coverage",
+    "Final human acceptance of the updated report/PDF",
+    "Verified instructor repository/Jira access",
+    "Official deadline time/timezone",
+    "Authorized Moodle PDF upload and actual receipt"
+  ],
+  "provenance": "Feedback is confirmed project-lead reflection, not an invented meeting or independent member quotations. Sprint closure does not claim completion of external acceptance/submission.",
+  "documentValidation": {
+    "canonicalReport": "reports/final-report.md",
+    "canonicalReportSha256": "e4e2f1f8b23aa1d8bbc8bb6289bd299c168051fb547ba96815ebf01dce23d084",
+    "pdf": "output/pdf/equipment-lending-report.pdf",
+    "pdfSha256": "b4743afab12924f130ae732eacfa9806fbf541e2d12f5bf80d57d86f6c16aa3a",
+    "pages": 17,
+    "renderedPagesVisuallyInspected": true,
+    "checks": [
+      "35h approved aggregate arithmetic",
+      "11 Done cards and 72 points reconciled with Jira",
+      "Changed Markdown local links resolve",
+      "PDF text, GitHub link and canonical source hash verified",
+      "No execution-date PDF metadata",
+      "Git whitespace and explicit staging reviewed"
+    ],
+    "runtimeValidation": "No new runtime tests for documentation-only edits; verified merged application CI is identified separately."
+  }
+}
