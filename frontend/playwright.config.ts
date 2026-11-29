@@ -2,7 +2,7 @@ import { defineConfig } from '@playwright/test';
 
 export default defineConfig({
   testDir: './browser',
-  testIgnore: ['**/real-api.spec.ts', '**/overview-real.spec.ts'],
+  testIgnore: ['**/real-api.spec.ts', '**/overview-real.spec.ts', '**/equipment-real.spec.ts', '**/packaged-release.spec.ts'],
   use: {
     browserName: 'chromium',
     baseURL: 'http://127.0.0.1:4173',

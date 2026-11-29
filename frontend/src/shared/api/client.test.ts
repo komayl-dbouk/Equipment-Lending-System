@@ -98,6 +98,14 @@ test('401 writes clear access without replay; empty deletes work', async () => {
   signIn(); vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(null, { status: 204 })));
   await expect(apiMutate('DELETE', '/api/equipment/1', undefined, noContent, { invalidate: ['equipment:'] })).resolves.toBeUndefined();
 });
+test('equipment deletion requires the actual 204 status, not merely an empty 2xx body', async () => {
+  signIn(); const mock = vi.fn().mockResolvedValue(new Response(null, { status: 200 })); vi.stubGlobal('fetch', mock);
+  await expect(apiMutate('DELETE', '/api/equipment/1', undefined, noContent, { invalidate: ['equipment:'], expectedStatus: 204 }))
+    .rejects.toMatchObject({ detail: { code: 'WRITE_OUTCOME_UNKNOWN' } });
+  expect(mock).toHaveBeenCalledTimes(1);
+  vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(null, { status: 204 })));
+  await expect(apiMutate('DELETE', '/api/equipment/1', undefined, noContent, { invalidate: ['equipment:'], expectedStatus: 204 })).resolves.toBeUndefined();
+});
 test('write timeout reports uncertainty and read timeout cannot loop', async () => {
   signIn(); vi.useFakeTimers();
   const mock = vi.fn().mockImplementation((_path, options) => new Promise((_resolve, reject) => options.signal.addEventListener('abort', () => reject(new DOMException('aborted', 'AbortError'))))); vi.stubGlobal('fetch', mock);

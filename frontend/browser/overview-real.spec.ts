@@ -1,9 +1,7 @@
 import { test, expect, type Page } from '@playwright/test';
-import { execFileSync } from 'node:child_process';
+import { sql } from './sql';
 import path from 'node:path';
 import fs from 'node:fs';
-const container = process.env.ELS_REAL_DB_CONTAINER!, dbUser = process.env.ELS_REAL_DB_USER!;
-function sql(query: string) { return execFileSync('docker', ['exec', container, 'psql', '-U', dbUser, '-d', 'els_pr32_browser', '-At', '-c', query], { encoding: 'utf8' }).trim(); }
 function clean() { sql("DELETE FROM loan WHERE student_id IN (SELECT id FROM student WHERE email='els60.overview@example.test'); DELETE FROM equipment WHERE inventory_code LIKE 'ELS60-OV-%'; DELETE FROM student WHERE email='els60.overview@example.test';"); }
 function seed() {
   const day = "(CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Beirut')::date";
