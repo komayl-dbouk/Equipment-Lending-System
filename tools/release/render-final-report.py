@@ -82,7 +82,7 @@ def diagram(kind):
         for x1, x2, y, text in [(48, 176, 188, 'Select details'), (176, 304, 164, 'Verify references'), (48, 176, 140, 'Confirm review'), (176, 304, 116, 'POST exact IDs / dates'), (304, 432, 92, 'Lock, validate, commit'), (432, 304, 68, 'Committed DTO or conflict'), (304, 176, 44, 'Authoritative outcome'), (176, 48, 20, 'Confirm and refresh')]: arrow(d, x1, y, x2, y, text)
         return d
     d = Drawing(WIDTH, 155)
-    boxes = [(0, 'Staff browser', ['React / TypeScript', 'Tab-memory access']), (166, 'One Spring application', ['DTO / service / repository', 'Transactions and security']), (332, 'PostgreSQL', ['Flyway schema owner', 'Locks and constraints'])]
+    boxes = [(0, 'React / Nginx frontend', ['Separate frontend image', 'Browser: tab-memory access']), (166, 'Spring backend image', ['DTO / service / repository', 'Transactions and security']), (332, 'PostgreSQL', ['Flyway schema owner', 'Locks and constraints'])]
     for x, title, body in boxes:
         d.add(Rect(x, 45, 147, 80, rx=8, fillColor=SOFT, strokeColor=TEAL))
         d.add(String(x + 73, 104, title, textAnchor='middle', fontName='VeraBold', fontSize=8.3, fillColor=INK))

@@ -8,18 +8,6 @@
 src/**
 !src/main/
 !src/main/**
-!frontend/
-frontend/**
-!frontend/package.json
-!frontend/package-lock.json
-!frontend/index.html
-!frontend/src/
-!frontend/src/**
-!frontend/vite.config.ts
-!frontend/tsconfig.json
-!frontend/tsconfig.app.json
-frontend/src/**/*.test.*
-frontend/src/test/
 
 **/.env*
 **/node_modules/**

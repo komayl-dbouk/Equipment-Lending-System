@@ -1,0 +1,76 @@
+{
+  "card": "ELS-68",
+  "baseRevision": "aaf4d9e",
+  "localScope": "Modified working tree based on the merged revision; exact committed-head CI recorded in PR/Jira.",
+  "checks": {
+    "frontendTests": 84,
+    "mavenUnitControllerTests": 200,
+    "mavenPostgreSqlTests": 201,
+    "helperTests": 17,
+    "sourceGuardTests": 10,
+    "packagedBrowserTests": 18,
+    "axeScans": 24,
+    "pdfPages": 16
+  },
+  "sourceHashConvention": "LF-normalized text; exact PDF bytes",
+  "inputSha256": {
+    "Dockerfile": "2cffcd5923d3e6bd85eb080fe8c10376b0da6f793d9e8c94dbb27653c6777be9",
+    ".dockerignore": "c3d6120b6bbf6f63ead13f47e4a618f12950700fee71978f3aa318be89d5ccbd",
+    "compose.yaml": "f0ea09302f4071d42cd5996e161f12d370ca1f97b083e1ce98ae73504b55259b",
+    "frontend/Dockerfile": "3f7deb26fb14497016800afdc27fa2aa0362997808c86161153861203db24bf9",
+    "frontend/.dockerignore": "329f768c1a6343e764106797e3b5be26020d692123ecc37a0da1e485cd486254",
+    "frontend/nginx.conf": "3d3684b17e69fe22dec04de69f27915c4837fe2b6a95ec6ca5d0e9d510793ef5",
+    "frontend/security-headers.conf": "a86a697f61f01a5408608ad69377962b864f597c77cdffb4008e515aad0f8b1a",
+    "tools/demo/common.ps1": "8a1c6dbe3ef548d2e9874b868362462c9a9554b845824cc978b1ea4c740ab7bd",
+    "tools/demo/verify-package.ps1": "cb84a1ba38c1c5b3774712e3b5cc526236dfc960bb5b074bb737f0f3d5c665b4",
+    "tools/validation/run-packaged-browser-smoke.ps1": "77b35f31420a411b32d59888b9e783bdb7bdffc1bae1220715f4b8744fcec975",
+    ".github/workflows/build-test.yml": "9f085daed6be96c55a7866e1bb70ac96e562a49b1982055df52b4f5f79efebf1",
+    "frontend/browser/packaged-release.spec.ts": "20aa22eeb4c88a07ce7b3557be455a789466f8ebf83954014d1de94e1b7a6d48",
+    "reports/final-report.md": "00dabbf374bf108df61687bab1cb97f75a840cea60d54e24aa1bbe087bf5f6d6",
+    "output/pdf/equipment-lending-report.pdf": "259400c6b5fca228fb80d7e161fed1b2e09ae558d7d658b560b5702ec66a9c4b"
+  },
+  "packagedBrowser": {
+    "testFilter": "",
+    "frontendImage": "els68-frontend",
+    "card": "ELS-68",
+    "auditOnly": false,
+    "assertions": [
+      "allowlisted shell routes and assets",
+      "unknown route rejected",
+      "unauthenticated JSON API challenge",
+      "real same-origin staff sign-in",
+      "same-origin persisted equipment CRUD",
+      "JSON API and missing-asset 404s",
+      "shell no-store and immutable fingerprinted assets",
+      "initial JavaScript gzip budget",
+      "packaged lending and persisted-state acceptance in Chrome/Firefox"
+    ],
+    "status": "passed",
+    "image": "els68-backend"
+  },
+  "composeVerification": {
+    "card": "ELS-68",
+    "sourceCommit": "aaf4d9e65942515f17c2218c08251a491ec57070",
+    "status": "passed",
+    "jarSha256": "53849151e126db0b15464fa9b44e824f577d463230f00cd866e077fb5fc1eb06",
+    "verificationJarSha256": "35bc142cddada7e51dc0768c55d269b94add0ec898fcf29ba44bf4ad67fefe69",
+    "runtimeImageId": "sha256:14dab9d85c2427f0bddb4eff51870e8c96bd430d48dff3cbb38531e63ef92a56",
+    "databaseIdentity": "equipment_lending_demo/16384/7713579177643618338",
+    "frontendImageId": "sha256:ff23c060225cf569fa9a3a7dbec519598ba715cfb539917098960e432649ebf5",
+    "assertions": [
+      "public proxied health",
+      "missing/wrong read and write rejected",
+      "independent unchanged SQL counts",
+      "authenticated seed and read-only rerun",
+      "checkpoint secrecy",
+      "production application log privacy",
+      "non-root frontend and backend",
+      "loopback frontend/internal backend and PostgreSQL",
+      "backend replacement preserves frontend and persisted data",
+      "target/fixture drift rejection",
+      "reset/reseed counts 1|2|2"
+    ],
+    "cleanup": "passed; owned project removed by successful Compose down -v, checkpoint and private configuration removed"
+  },
+  "actualInspectedBackendJarSha256": "53849151e126db0b15464fa9b44e824f577d463230f00cd866e077fb5fc1eb06"
+}

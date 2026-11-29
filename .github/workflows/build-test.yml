@@ -72,7 +72,9 @@ jobs:
           python3 -B tools/release/test_prepare_submission.py
           python3 -B tools/release/prepare_submission.py --revision "$GITHUB_SHA" --output target/release/ci-candidate
       - name: Build delivery runtime image
-        run: docker build -t els-demo-ci-app .
+        run: |
+          docker build -t els-demo-ci-app .
+          docker build -t els-demo-ci-frontend frontend
       - name: Install browser for packaged same-origin smoke
         working-directory: frontend
         run: |
@@ -80,7 +82,7 @@ jobs:
           npm install --prefix ../target/audit --no-save --package-lock=false --no-audit --no-fund axe-core@4.14.1
       - name: Verify packaged same-origin staff shell
         shell: pwsh
-        run: ./tools/validation/run-packaged-browser-smoke.ps1 -NodeExe (Get-Command node).Source -Image els-demo-ci-app -Port 18163 -BrowserChannel '' -EvidencePath target/els63-packaged-browser-results.json
+        run: ./tools/validation/run-packaged-browser-smoke.ps1 -NodeExe (Get-Command node).Source -Image els-demo-ci-app -FrontendImage els-demo-ci-frontend -Port 18163 -BrowserChannel '' -EvidencePath target/els63-packaged-browser-results.json
       - name: Verify packaged Docker demonstration
         shell: pwsh
         run: ./tools/demo/verify-package.ps1 -ProjectName els-demo-ci -Port 18045 -EvidencePath target/els47-package-results.json

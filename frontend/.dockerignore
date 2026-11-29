@@ -1,0 +1,17 @@
+**
+!package.json
+!package-lock.json
+!index.html
+!vite.config.ts
+!tsconfig.json
+!tsconfig.app.json
+!src/
+!src/**
+!nginx.conf
+!security-headers.conf
+src/**/*.test.*
+src/test/
+**/.env*
+**/node_modules/**
+**/Subject/**
+**/*.log

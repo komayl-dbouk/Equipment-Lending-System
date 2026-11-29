@@ -776,5 +776,17 @@
       "sourceGuardTests": 10
     },
     "humanBoundary": "Earlier backend report/rehearsal confirmations are historical; new frontend effort, member observations, rehearsal, human peer approval and Moodle receipt require actual confirmation."
+  },
+  "containerSeparation": {
+    "card": "ELS-68",
+    "baseRevision": "aaf4d9e",
+    "evidence": "reports/sprint-5/els-68-evidence.md",
+    "topology": [
+      "frontend: React/Nginx",
+      "app: Spring Boot",
+      "postgres: PostgreSQL"
+    ],
+    "preserved": "Existing API, business rules, private staff configuration and database volume; only frontend publishes a loopback port.",
+    "verification": "Local results and corrections in ELS-68 evidence; exact-head CI is recorded separately in its PR/Jira handoff."
   }
 }

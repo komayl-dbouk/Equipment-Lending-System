@@ -261,9 +261,11 @@ business conflict. Unrelated failures retain the sanitized internal-error respon
 
 ```mermaid
 flowchart LR
-  Staff[Local staff operator] -->|Basic over loopback HTTP| App[Spring Boot process]
+  Staff[Local staff browser] -->|loopback HTTP| Frontend[Nginx and React assets]
+  Frontend -->|API / health with original metadata| App[Spring Boot process]
   App -->|JDBC with environment credentials| DB[(PostgreSQL 17.5)]
   Compose[Docker Compose delivery] --> App
+  Compose --> Frontend
   Compose --> DB
   Flyway[Flyway migrations] --> DB
   DbEnv[ELS_DB_* environment variables] --> App
@@ -271,8 +273,8 @@ flowchart LR
   Remote[Remote staff client] -. requires external HTTPS .-> App
 ```
 
-The delivery baseline runs the non-root application image and internal-only PostgreSQL through
-Compose, exposing only the loopback application port. Secrets belong in an ignored local `.env`
+The delivery baseline runs separate non-root frontend and backend images plus internal-only PostgreSQL through
+Compose, exposing only the loopback frontend port. Secrets belong in an ignored local `.env`
 and runtime environment; the image contains no credentials. Staff access is enforced by the application, but remote use remains
 prohibited unless the deployment provides and verifies HTTPS. The local run proves only
 loopback HTTP behavior.
@@ -288,4 +290,4 @@ conventions. See the [human-readable API contract](../api/contract.md) and
 
 ## Staff frontend increment
 
-The React/TypeScript staff SPA is built into the Spring JAR by Docker. Feature view/state modules use one shared auth/transport/cache boundary and existing DTOs. BorrowForm, ReturnForm, LoanDesk and its read/model modules separate mutation review/recovery from history/reference loading. PostgreSQL/Flyway/service transaction ownership is unchanged. Explicit shell routes are public; private API access, trusted browser origin and Fetch Metadata remain enforced. See docs/frontend/els-63-same-origin-release.md and the ELS-67 staff guide.
+The React/TypeScript staff SPA has its own Dockerfile and Nginx runtime container. The root Dockerfile builds only the Spring backend. Nginx serves the allowlisted shell/assets and proxies API/health requests to internal app:8080, preserving original security metadata and error bodies without upstream retries. Feature view/state modules use one shared auth/transport/cache boundary and existing DTOs. BorrowForm, ReturnForm, LoanDesk and its read/model modules separate mutation review/recovery from history/reference loading. PostgreSQL/Flyway/service transaction ownership is unchanged. Private API access, trusted browser origin and Fetch Metadata remain enforced. See docs/deployment/separate-containers.md and the ELS-67 staff guide.

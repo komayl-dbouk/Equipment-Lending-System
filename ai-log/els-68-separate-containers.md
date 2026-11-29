@@ -1,0 +1,7 @@
+# Separate container implementation
+
+The project lead requested separate frontend/backend containers and Dockerfiles. ELS-68 records the scope, is assigned to Hussein Chreif and uses one branch without a codex prefix. The design keeps one browser origin through Nginx rather than changing backend authentication/CORS/business rules. Root Maven/Java and frontend Node/Nginx build contexts are independent; PostgreSQL and existing volume identity are preserved.
+
+Review of the existing code exposed helper assumptions that the backend owned the published port. Updated guards now inspect the frontend binding/configuration and still verify the internal backend/database and actual credentials before sending requests. New regressions reject an exposed backend, changed proxy and foreign browser metadata. Real Compose acceptance recreates only the backend and verifies the same frontend and persisted database state. Runtime evidence distinguishes the JAR actually inside the backend image from the host Maven-verification JAR.
+
+Observed failures and corrections include non-root Nginx temporary-directory permissions, fake-output line endings and Windows sandbox JVM attach. The changes preserve all security/accessibility/SQL assertions. Real Chrome/Firefox and Maven checks, source/helper guards, build outputs and report QA are in reports/sprint-5/els-68-evidence.md. Human reviewer: Hussein Chalhoub. No human approval, submission or self-merge is claimed.
