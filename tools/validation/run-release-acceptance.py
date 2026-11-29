@@ -31,8 +31,14 @@ def free_port():
         return listener.getsockname()[1]
 
 
-def junit(folder):
-    suites = [ET.parse(p).getroot() for p in (ROOT / 'target' / folder).glob('TEST-*.xml')]
+def report_snapshot(directory):
+    return {path: path.stat().st_mtime_ns for path in directory.glob('TEST-*.xml')}
+
+
+def junit(directory, previous=None):
+    paths = report_snapshot(directory)
+    suites = [ET.parse(path).getroot() for path, timestamp in paths.items()
+              if previous is None or previous.get(path) != timestamp]
     if not suites:
         raise AssertionError('JUnit evidence missing')
     result = {k: sum(int(s.get(k, 0)) for s in suites) for k in ['tests', 'failures', 'errors', 'skipped']}
@@ -93,15 +99,20 @@ def main():
         sql = f"CREATE ROLE els47_app LOGIN PASSWORD '{app_password}';\nCREATE DATABASE els47_workflow_test OWNER els47_app;\n"
         command(['docker', 'exec', '-i', name, 'psql', '-U', 'els47_tests', '-d', 'els47_integration_test', '-v', 'ON_ERROR_STOP=1'], input=sql, text=True, capture_output=True)
         phase = 'full regression'
+        unit_directory = ROOT / 'target/surefire-reports'
+        integration_directory = ROOT / 'target/failsafe-reports'
+        previous_unit = previous_integration = None
         if not args.prepared_build:
+            previous_unit = report_snapshot(unit_directory)
+            previous_integration = report_snapshot(integration_directory)
             wrapper = str(ROOT / ('mvnw.cmd' if os.name == 'nt' else 'mvnw'))
             for label, options in [('standard', []), ('database', ['-Pdatabase-test'])]:
                 invocation = [wrapper, '--batch-mode', '--no-transfer-progress'] + options + ['verify']
                 with (folder / (label + '.log')).open('w') as log:
                     command(invocation, env=env, stdout=log, stderr=subprocess.STDOUT)
                 report['commands'].append({'command': 'mvnw ' + ' '.join(invocation[1:]), 'exitCode': 0})
-        report['unit'] = junit('surefire-reports')
-        report['integration'] = junit('failsafe-reports')
+        report['unit'] = junit(unit_directory, previous_unit)
+        report['integration'] = junit(integration_directory, previous_integration)
         jar = ROOT / 'target/equipment-lending-system-0.0.1-SNAPSHOT.jar'
         report['jarSha256'] = hashlib.sha256(jar.read_bytes()).hexdigest()
         with zipfile.ZipFile(jar) as archive:
@@ -118,7 +129,8 @@ def main():
         app_log = (folder / 'application.log').open('w')
         process = subprocess.Popen([java, '-Dloader.path=' + str(fixture), '-cp', str(jar),
                   'org.springframework.boot.loader.launch.PropertiesLauncher', '--spring.main.sources=elsvalidation.FixedClockConfiguration',
-                  '--spring.profiles.active=validation-workflow', '--server.address=127.0.0.1', f'--server.port={app_port}'],
+                  '--spring.profiles.active=validation-workflow', '--debug=false', '--trace=false',
+                  '--server.address=127.0.0.1', f'--server.port={app_port}'],
                   cwd=ROOT, env=env, stdout=app_log, stderr=subprocess.STDOUT,
                   **({'creationflags': subprocess.CREATE_NO_WINDOW} if os.name == 'nt' else {}))
         base_url = f'http://127.0.0.1:{app_port}'

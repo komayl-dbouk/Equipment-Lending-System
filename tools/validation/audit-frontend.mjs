@@ -25,10 +25,20 @@ try {
   await page.waitForSelector('input[autocomplete="username"]');
   await page.type('input[autocomplete="username"]', process.env.ELS_PACKAGED_STAFF_USER);
   await page.type('input[type="password"]', process.env.ELS_PACKAGED_STAFF_PASSWORD);
-  await page.click('button[type="submit"]'); await page.waitForSelector('.ov-page');
+  await page.click('button[type="submit"]');
   const authenticated = [];
-  for (const [screen, path, selector] of [['Overview', '/overview', '.ov-page'], ['Equipment', '/equipment', '.equipment-scope'], ['Students', '/students', '.students-total'], ['Loans', '/loans', '.loan-count']]) {
-    await page.click(`nav a[href="${path}"]`); await page.waitForSelector(selector);
+  for (const [screen, path, heading] of [
+    ['Overview', '/overview', 'Keep good things moving.'], ['Equipment', '/equipment', 'Equipment'],
+    ['Students', '/students', 'The people behind every loan.'], ['Loans', '/loans', 'Every handover, taken care of.']
+  ]) {
+    const link = `nav a[href="${path}"]`;
+    await page.waitForSelector(link, { visible: true });
+    await page.click(link);
+    await page.waitForFunction((expectedPath, expectedHeading, selector) => {
+      const h1 = document.querySelector('main h1');
+      return location.pathname === expectedPath && h1?.textContent?.trim() === expectedHeading &&
+        h1.getClientRects().length > 0 && !!document.querySelector(`${selector}[aria-current="page"]`);
+    }, {}, path, heading, link);
     const result = await snapshot(page, { flags: { ...profile, onlyCategories: ['accessibility'], logLevel: 'error', disableFullPageScreenshot: true } });
     if (!result?.lhr || result.lhr.runtimeError) throw new Error(`Snapshot failed for ${screen}`);
     authenticated.push({ screen, accessibility: Math.round(result.lhr.categories.accessibility.score * 100), failedAudits: Object.entries(result.lhr.audits).filter(([, value]) => value.score !== null && value.score < 1).map(([key]) => key) });

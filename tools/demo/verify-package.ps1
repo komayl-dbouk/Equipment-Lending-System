@@ -87,6 +87,14 @@ try {
     if ($contextAfterRestart.DatabaseId -ne $context.DatabaseId -or
         (Invoke-ElsDocker -Arguments ($compose.Arguments + @('ps', '-q', 'frontend'))) -ne $frontendId -or
         (Invoke-ElsDocker -Arguments ($psql + @($countSql))) -ne $before) { throw 'Backend replacement changed frontend identity or persisted data.' }
+    Invoke-ElsDocker -Arguments ($compose.Arguments + @('down')) | Out-Null
+    Invoke-ElsDocker -Arguments ($compose.Arguments + @('up', '-d', '--wait')) | Out-Null
+    & "$PSScriptRoot/wait-for-health.ps1" -BaseUrl "http://127.0.0.1:$Port" -TimeoutSeconds 60
+    $afterDownUp = Get-ElsDemoContext $ProjectName $privateFile ''
+    if ($afterDownUp.DatabaseId -ne $context.DatabaseId) { throw 'Ordinary Compose down/up replaced the database.' }
+    $psql[1] = $afterDownUp.DatabaseContainer
+    if ((Invoke-ElsDocker -Arguments ($psql + @($countSql))) -ne $before) { throw 'Ordinary Compose down/up lost persisted rows.' }
+    & "$PSScriptRoot/seed-demo.ps1" -ProjectName $ProjectName -EnvFile $privateFile
     Invoke-ElsDocker -Arguments ($psql + @("UPDATE student SET name='Changed synthetic fixture';")) | Out-Null
     $rejected = $false
     try { & "$PSScriptRoot/seed-demo.ps1" -ProjectName $ProjectName -EnvFile $privateFile }
@@ -113,7 +121,7 @@ try {
             verificationJarSha256 = (Get-FileHash -LiteralPath (Join-Path $script:ElsRepoRoot 'target/equipment-lending-system-0.0.1-SNAPSHOT.jar') -Algorithm SHA256).Hash.ToLowerInvariant()
             runtimeImageId = [string]$imageId; databaseIdentity = $context.DatabaseId
             frontendImageId = [string](Invoke-ElsDocker -Arguments @('inspect', '--format', '{{.Image}}', (Invoke-ElsDocker -Arguments ($compose.Arguments + @('ps', '-q', 'frontend')))))
-            assertions = @('public proxied health', 'missing/wrong read and write rejected', 'independent unchanged SQL counts', 'authenticated seed and read-only rerun', 'checkpoint secrecy', 'production application log privacy', 'non-root frontend and backend', 'loopback frontend/internal backend and PostgreSQL', 'backend replacement preserves frontend and persisted data', 'target/fixture drift rejection', 'reset/reseed counts 1|2|2')
+            assertions = @('public proxied health', 'missing/wrong read and write rejected', 'independent unchanged SQL counts', 'authenticated seed and read-only rerun', 'checkpoint secrecy', 'production application log privacy', 'non-root frontend and backend', 'loopback frontend/internal backend and PostgreSQL', 'backend replacement preserves frontend and persisted data', 'ordinary Compose down/up preserves database identity and rows', 'target/fixture drift rejection', 'reset/reseed counts 1|2|2')
         }
     }
     Write-Output 'PASS: real container build, missing/invalid access with no writes, authorized workflow, production log privacy, non-root/loopback/identity, seed/rerun, drift rejection and reset/reseed.'

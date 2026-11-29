@@ -14,11 +14,13 @@ param(
 
 $ErrorActionPreference = 'Stop'
 $repoRoot = (Resolve-Path (Join-Path $PSScriptRoot '../..')).Path
-$run = "els63-package-$PID"
+$run = 'els63-package-' + [guid]::NewGuid().ToString('N').Substring(0, 16)
 $network = "$run-net"
 $database = "$run-db"
 $application = "$run-app"
 $frontend = "$run-frontend"
+$networkId = $databaseId = $applicationId = $frontendId = $null
+$evidence = $null
 $phase = 'image check'
 $dbPassword = [guid]::NewGuid().ToString('N')
 $staffPassword = [guid]::NewGuid().ToString('N')
@@ -32,6 +34,9 @@ $settings = @{
     ELS_PACKAGED_STAFF_USER = 'els63-synthetic-staff'
     ELS_PACKAGED_STAFF_PASSWORD = $staffPassword
     ELS_BROWSER_CHANNEL = $BrowserChannel
+    POSTGRES_PASSWORD = $dbPassword
+    ELS_DB_PASSWORD = $dbPassword
+    ELS_STAFF_PASSWORD = $staffPassword
 }
 foreach ($name in $settings.Keys) {
     $old[$name] = [Environment]::GetEnvironmentVariable($name, 'Process')
@@ -43,11 +48,13 @@ try {
     docker image inspect $FrontendImage *> $null
     if ($LASTEXITCODE -ne 0) { throw "Required frontend image '$FrontendImage' is unavailable." }
     $phase = 'network and database startup'
-    docker network create $network *> $null
+    $networkId = docker network create $network
     if ($LASTEXITCODE -ne 0) { throw 'Could not create the owned smoke-test network.' }
-    docker run -d --name $database --network $network --network-alias postgres `
-        -e POSTGRES_DB=els63_smoke -e POSTGRES_USER=els63_app -e "POSTGRES_PASSWORD=$dbPassword" `
-        postgres:17.5-alpine *> $null
+    $databaseId = docker create --name $database --network $network --network-alias postgres `
+        --tmpfs /var/lib/postgresql/data -e POSTGRES_DB=els63_smoke -e POSTGRES_USER=els63_app -e POSTGRES_PASSWORD `
+        postgres:17.5-alpine
+    if ($LASTEXITCODE -ne 0) { throw 'Could not start the owned PostgreSQL container.' }
+    docker start $databaseId | Out-Null
     if ($LASTEXITCODE -ne 0) { throw 'Could not start the owned PostgreSQL container.' }
     for ($attempt = 0; $attempt -lt 60; $attempt++) {
         docker exec $database pg_isready -U els63_app -d els63_smoke *> $null
@@ -56,12 +63,16 @@ try {
     }
     if ($LASTEXITCODE -ne 0) { throw 'Owned PostgreSQL did not become ready.' }
     $phase = 'packaged application startup'
-    docker run -d --name $application --network $network --network-alias app `
-        -e ELS_DB_URL=jdbc:postgresql://postgres:5432/els63_smoke -e ELS_DB_USERNAME=els63_app -e "ELS_DB_PASSWORD=$dbPassword" `
-        -e ELS_STAFF_USERNAME=$($settings.ELS_PACKAGED_STAFF_USER) -e "ELS_STAFF_PASSWORD=$staffPassword" `
-        -e "ELS_TRUSTED_APP_ORIGIN=$($settings.ELS_PACKAGED_BASE_URL)" $Image *> $null
+    $applicationId = docker create --name $application --network $network --network-alias app `
+        -e ELS_DB_URL=jdbc:postgresql://postgres:5432/els63_smoke -e ELS_DB_USERNAME=els63_app -e ELS_DB_PASSWORD `
+        -e ELS_STAFF_USERNAME=$($settings.ELS_PACKAGED_STAFF_USER) -e ELS_STAFF_PASSWORD `
+        -e "ELS_TRUSTED_APP_ORIGIN=$($settings.ELS_PACKAGED_BASE_URL)" $Image
+    if ($LASTEXITCODE -ne 0) { throw 'Could not create the packaged application container.' }
+    docker start $applicationId | Out-Null
     if ($LASTEXITCODE -ne 0) { throw 'Could not start the packaged application container.' }
-    docker run -d --name $frontend --network $network -p "127.0.0.1:$Port`:8080" $FrontendImage *> $null
+    $frontendId = docker create --name $frontend --network $network -p "127.0.0.1:$Port`:8080" $FrontendImage
+    if ($LASTEXITCODE -ne 0) { throw 'Could not create the frontend proxy container.' }
+    docker start $frontendId | Out-Null
     if ($LASTEXITCODE -ne 0) { throw 'Could not start the frontend proxy container.' }
     $phase = 'packaged application readiness'
     $ready = $false
@@ -97,15 +108,11 @@ try {
         if ($LASTEXITCODE -ne 0) { throw 'Frontend audit failed.' }
     }
     if ($EvidencePath) {
-        $destination = Join-Path $repoRoot $EvidencePath
-        $parent = Split-Path -Parent $destination
-        New-Item -ItemType Directory -Force $parent | Out-Null
-        [IO.File]::WriteAllText($destination, (@{
+        $evidence = @{
             card = 'ELS-68'; status = 'passed'; image = $Image; frontendImage = $FrontendImage; auditOnly = [bool]$AuditOnly; testFilter = $Grep; repeatEach = $RepeatEach
             assertions = if ($AuditOnly) { @('Lighthouse audit only; browser suite was not executed in this invocation') } elseif ($Grep) { @('Filtered packaged browser checks only; inspect testFilter, repeatEach and the runner log') } else { @('allowlisted shell routes and assets', 'unknown route rejected', 'unauthenticated JSON API challenge', 'real same-origin staff sign-in', 'same-origin persisted equipment CRUD', 'JSON API and missing-asset 404s', 'shell no-store and immutable fingerprinted assets', 'initial JavaScript gzip budget', 'packaged lending and persisted-state acceptance in Chrome/Firefox') }
-        } | ConvertTo-Json -Depth 3), [Text.UTF8Encoding]::new($false))
+        }
     }
-    Write-Output 'PASS: requested packaged browser/audit phase completed; inspect its scoped result record.'
 } catch {
     if ($EvidencePath) {
         $destination = Join-Path $repoRoot $EvidencePath
@@ -121,7 +128,27 @@ try {
     }
     throw
 } finally {
-    docker rm -f $frontend $application $database *> $null
-    docker network rm $network *> $null
-    foreach ($name in $old.Keys) { [Environment]::SetEnvironmentVariable($name, $old[$name], 'Process') }
+    $cleanupFailed = $false
+    try {
+        foreach ($containerId in @($frontendId, $applicationId, $databaseId)) {
+            if ($containerId -match '^[0-9a-f]{64}$') {
+                docker rm -f $containerId *> $null
+                if ($LASTEXITCODE -ne 0) { $cleanupFailed = $true }
+            }
+        }
+        if ($networkId -match '^[0-9a-f]{64}$') {
+            docker network rm $networkId *> $null
+            if ($LASTEXITCODE -ne 0) { $cleanupFailed = $true }
+        }
+    } finally {
+        foreach ($name in $old.Keys) { [Environment]::SetEnvironmentVariable($name, $old[$name], 'Process') }
+    }
+    if ($cleanupFailed) { throw "Cleanup failed for packaged project '$run'. Check its owned Docker resources." }
 }
+if ($evidence) {
+    $destination = Join-Path $repoRoot $EvidencePath
+    New-Item -ItemType Directory -Force (Split-Path -Parent $destination) | Out-Null
+    $evidence.cleanup = 'passed; owned containers and network removed; PostgreSQL used tmpfs'
+    [IO.File]::WriteAllText($destination, ($evidence | ConvertTo-Json -Depth 3), [Text.UTF8Encoding]::new($false))
+}
+Write-Output 'PASS: requested packaged browser/audit phase completed; inspect its scoped result record.'

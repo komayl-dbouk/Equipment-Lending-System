@@ -7,14 +7,14 @@
   },
   "servers": [
     {
-      "url": "http://localhost:8080",
+      "url": "http://127.0.0.1:8080",
       "description": "Local demonstration only; use HTTPS for remote access."
     }
   ],
   "x-delivery-security": {
     "status": "implemented-local-boundary",
     "jira": "ELS-46",
-    "description": "The runtime requires one environment-configured staff Basic credential for /api/** and emits a sanitized 401 for missing or invalid credentials. /actuator/health is the only deliberately public route and is not part of this OpenAPI path inventory. The application does not terminate or verify remote HTTPS."
+    "description": "The runtime requires one environment-configured staff Basic credential for /api/** and emits a sanitized 401 for missing or invalid credentials. The frontend serves the public shell and fingerprinted assets and proxies the public /actuator/health endpoint. These delivery routes are outside this API path inventory. Remote HTTPS requires separate termination and verification."
   },
   "security": [
     {
@@ -63,6 +63,7 @@
         "summary": "Register a borrower",
         "description": "Register a borrower",
         "responses": {
+          "415": {"$ref": "#/components/responses/UnsupportedMediaType"},
           "201": {
             "description": "Created",
             "content": {
@@ -237,6 +238,7 @@
         "summary": "Replace editable student fields",
         "description": "Replace editable student fields",
         "responses": {
+          "415": {"$ref": "#/components/responses/UnsupportedMediaType"},
           "200": {
             "description": "Success",
             "content": {
@@ -335,6 +337,7 @@
         "summary": "Add one physical item",
         "description": "Add one physical item",
         "responses": {
+          "415": {"$ref": "#/components/responses/UnsupportedMediaType"},
           "201": {
             "description": "Created",
             "content": {
@@ -483,6 +486,7 @@
         "summary": "Replace editable equipment fields",
         "description": "Replace editable equipment fields",
         "responses": {
+          "415": {"$ref": "#/components/responses/UnsupportedMediaType"},
           "200": {
             "description": "Success",
             "content": {
@@ -656,6 +660,7 @@
         "summary": "Record one atomic equipment loan",
         "description": "dueDate must be later than borrowingDate; equal/reversed dates return 400 INVALID_LOAN_DATES, while malformed input returns 400 VALIDATION_FAILED. Existing student and equipment are required. An active loan or confirmed concurrent uniqueness conflict returns 409 EQUIPMENT_UNAVAILABLE. There is no idempotency key or automatic POST retry. Success is returned only after commit.",
         "responses": {
+          "415": {"$ref": "#/components/responses/UnsupportedMediaType"},
           "201": {
             "description": "Created",
             "content": {
@@ -803,6 +808,7 @@
         "summary": "Record return once and preserve history",
         "description": "returnDate must be on/after borrowingDate; an earlier date returns 400 INVALID_RETURN_DATE and malformed input returns 400 VALIDATION_FAILED. A second return returns 409 LOAN_ALREADY_RETURNED without overwriting the first date. Success is returned only after commit.",
         "responses": {
+          "415": {"$ref": "#/components/responses/UnsupportedMediaType"},
           "200": {
             "description": "Success",
             "content": {
@@ -1233,6 +1239,10 @@
       }
     },
     "responses": {
+      "UnsupportedMediaType": {
+        "description": "VALIDATION_FAILED: the JSON write body has an unsupported Content-Type.",
+        "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ApiError"}}}
+      },
       "BrowserRejected": {
         "description": "BROWSER_REQUEST_REJECTED: protected browser traffic violates the configured Origin/Fetch Metadata or Cookie policy. Native authenticated JSON clients without browser headers remain supported.",
         "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ApiError"}}}

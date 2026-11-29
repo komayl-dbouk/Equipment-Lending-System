@@ -1,0 +1,47 @@
+{
+  "card": "ELS-70",
+  "auditedMain": "bff38324aef2fec989307e0d975c92c83a2a8fe3",
+  "localVerificationRevision": "77a3443530b19634a68e684760eb6ec5e6c57c3c",
+  "runtimeInputsUnchangedFromAuditedMain": true,
+  "environment": {
+    "platform": "Windows PowerShell 5.1",
+    "java": "17",
+    "mavenWrapper": "3.9.11",
+    "node": "26.13.0",
+    "docker": "29.9.3",
+    "postgresql": "17.5",
+    "playwright": "1.65.1",
+    "chrome": "158.0.8127.38",
+    "firefox": "159.0"
+  },
+  "checks": {
+    "maven": {"standard": "passed", "databaseProfile": "passed", "composeImporterRerun": "passed and cleaned up", "uniqueUnitAndControllerCases": 200, "integrationCases": 201},
+    "releaseAcceptance": {"status": "passed", "preparedBuild": false, "httpRequests": 227, "sqlChecks": 154, "assertions": 3400, "coordinatedRaces": 3, "privacy": "passed", "cleanup": "passed"},
+    "frontend": {"lockedInstall": "passed", "strictTypeScript": "passed", "unitAndComponentCases": 84, "productionBuild": "passed", "controlledBrowserCases": 17},
+    "packagedBrowser": {"status": "passed", "scenarioDefinitions": 12, "executions": 24, "engines": ["Chrome", "Firefox"], "cleanup": "passed", "entryGzipBytes": 106291, "entryBudgetKiB": 250},
+    "browserStability": {"status": "passed", "scenarioDefinitions": 3, "executions": 18, "repeatsPerEngine": 3, "revision": "d351fcb5e8db0b5ad9921d7e429e6ea8f3fdc577"},
+    "proxyMediaTypes": {"status": "passed", "operations": 6, "observedResponse": "415 VALIDATION_FAILED"},
+    "lighthouse": {"status": "passed", "publicSignInRuns": 3, "medianPerformance": 100, "medianAccessibility": 100, "medianCls": 0, "signedInAccessibilitySnapshots": {"Overview": 100, "Equipment": 100, "Students": 100, "Loans": 100}},
+    "compose": {"status": "passed", "backendReplacement": "preserved frontend and database", "downUp": "preserved database identity and rows", "cleanup": "passed"},
+    "occupiedPort": {"startupRejected": true, "newContainersRemaining": 0, "newNetworksRemaining": 0},
+    "helperTests": {"demo": 17, "sourceGuard": 10, "reportScope": 2, "status": "passed"}
+  },
+  "images": {
+    "backend": "sha256:b11b8cef659e617122d8ab8cd8d04627a7dea54dc16ff59370e864ece21c1d87",
+    "frontend": "sha256:29ed2c00a8ec4929f70b1114bcef4b45165c8040930818f8fcb070bf446b4ad0",
+    "backendJarSha256": "8a0e54303cd0c56fda42b1bf1c21203706777f5763fb7d8432ffd396f6f60b53",
+    "backendContainsFrontendOrTestClasses": false
+  },
+  "sourceCandidates": [
+    {"revision": "bff38324aef2fec989307e0d975c92c83a2a8fe3", "members": 538, "sha256": "92b4e14f3163c0e24b752574ff98f0adb8d65f44620d4aef162f999062e63de5"},
+    {"revision": "77a3443530b19634a68e684760eb6ec5e6c57c3c", "members": 540, "sha256": "f757a49fbccc4571f0819002850904949a788b083adf11baba7abd9a75e14003"}
+  ],
+  "pdfs": [
+    {"scope": "merged main", "pagesVisuallyInspected": 17, "linkAnnotations": 142, "missingRepositoryPaths": 0, "markdownSha256": "e4e2f1f8b23aa1d8bbc8bb6289bd299c168051fb547ba96815ebf01dce23d084", "pdfSha256": "b4743afab12924f130ae732eacfa9806fbf541e2d12f5bf80d57d86f6c16aa3a"},
+    {"scope": "separate PR 41", "revision": "3679275c0c35f26b7b831cbbd35ef6e9b79d56e0", "pagesVisuallyInspected": 17, "linkAnnotations": 142, "missingRepositoryPaths": 0, "markdownSha256": "bf4822d0fda38ed3733e9eaee51d49f22fd39d381cb9729f342298f2f2aaa2cc", "pdfSha256": "0197261f99f7b2ee91f37c78497dd68a7c483748eb1c0307b2a10bc5951ce1cb"}
+  ],
+  "sprint5": {"id": 5, "state": "closed", "doneCards": 11, "relativePoints": 72, "confirmedReconstructedApproximateActualHours": {"Chreif": 16, "Komayl": 6, "Younes": 5, "Chalhoub": 8, "total": 35}},
+  "historicalCI": {"closeoutPRHead": "0c02e38bdd17765505e38833d6f8334db01cfb87", "runId": 46284211899, "result": "success"},
+  "externalGates": ["Audit pull request CI", "Human review", "Final PDF acceptance and rehearsal", "Instructor access", "Moodle receipt"],
+  "limits": ["Original assignment directory unavailable in this checkout", "Initial Firefox borrower-label timeout did not reproduce in the final or repeated suites", "Scope does not establish remote TLS or accessibility certification"]
+}

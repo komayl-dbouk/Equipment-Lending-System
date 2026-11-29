@@ -82,38 +82,85 @@ test('two staff clients cannot borrow the same item or overwrite a completed ret
   } finally { await other.close(); }
 });
 
-test('a lost committed response retains its draft and is read-verified without replay; 401 clears access', async ({ page }) => {
-  test.setTimeout(90_000); seed(); await enter(page); await openLoans(page); let attempts = 0;
-  await page.route('**/api/loans', async route => {
-    if (route.request().method() !== 'POST') return route.continue(); attempts++;
-    const response = await route.fetch({ headers: { ...await route.request().allHeaders(), Origin: base, 'Sec-Fetch-Site': 'same-origin', 'Sec-Fetch-Mode': 'cors' } });
-    expect(response.status()).toBe(201); await route.abort('failed');
-  });
-  const dialog = await borrowingReview(page); await dialog.getByRole('button', { name: 'Confirm borrowing' }).dblclick();
-  await expect(dialog.getByRole('button', { name: 'Verify committed history' })).toBeVisible(); expect(attempts).toBe(1);
-  await dialog.getByRole('button', { name: 'Close', exact: true }).click(); await expect(page.getByRole('button', { name: 'Discard borrowing draft' })).toBeDisabled();
-  await page.getByRole('button', { name: 'Review borrowing draft' }).click(); await dialog.getByRole('button', { name: 'Verify committed history' }).click(); await expect(dialog).not.toBeVisible();
-  expect(attempts).toBe(1); expect(sql("SELECT count(*) FROM loan l JOIN equipment e ON e.id=l.equipment_id WHERE e.inventory_code='ELS67-CAMERA'")).toBe('1');
-  await page.unroute('**/api/loans'); const before = sql('SELECT count(*) FROM loan');
-  await page.route('**/api/loans', route => route.fulfill({ status: 401, contentType: 'text/html', body: 'broken unauthorized body' }));
-  await page.getByRole('button', { name: 'Refresh history' }).click(); await expect(page.getByRole('heading', { name: 'Sign in', exact: true })).toBeVisible();
-  expect(await page.evaluate(() => [localStorage.length, sessionStorage.length])).toEqual([0, 0]); expect(sql('SELECT count(*) FROM loan')).toBe(before);
-  await expect(page.getByText('Els67 Borrower', { exact: true })).toHaveCount(0);
-});
+for (const fault of ['lost response', 'malformed success'] as const) {
+  test(`a ${fault} after commit retains its draft and is read-verified without replay`, async ({ page }) => {
+    test.setTimeout(90_000);
+    seed();
+    await enter(page);
+    await openLoans(page);
+    let attempts = 0;
+    await page.route('**/api/loans', async route => {
+      if (route.request().method() !== 'POST') return route.continue();
+      attempts++;
+      const response = await route.fetch({ headers: { ...await route.request().allHeaders(), Origin: base, 'Sec-Fetch-Site': 'same-origin', 'Sec-Fetch-Mode': 'cors' } });
+      expect(response.status()).toBe(201);
+      if (fault === 'lost response') await route.abort('failed');
+      else await route.fulfill({ status: 201, contentType: 'application/json', body: '{"unexpected":true}' });
+    });
+    const dialog = await borrowingReview(page);
+    await dialog.getByRole('button', { name: 'Confirm borrowing' }).dblclick();
+    await expect(dialog.getByRole('button', { name: 'Verify committed history' })).toBeVisible();
+    expect(attempts).toBe(1);
+    await dialog.getByRole('button', { name: 'Close', exact: true }).click();
+    await expect(page.getByRole('button', { name: 'Discard borrowing draft' })).toBeDisabled();
+    await page.getByRole('button', { name: 'Review borrowing draft' }).click();
+    await dialog.getByRole('button', { name: 'Verify committed history' }).click();
+    await expect(dialog).not.toBeVisible();
+    expect(attempts).toBe(1);
+    expect(sql("SELECT count(*) FROM loan l JOIN equipment e ON e.id=l.equipment_id WHERE e.inventory_code='ELS67-CAMERA'")).toBe('1');
 
-test('overdue boundary, exact references and unknown AND-filter history remain authoritative', async ({ page }) => {
+    if (fault === 'malformed success') return;
+    await page.unroute('**/api/loans');
+    const before = sql('SELECT count(*) FROM loan');
+    await page.route('**/api/loans', route => route.fulfill({ status: 401, contentType: 'text/html', body: 'broken unauthorized body' }));
+    await page.getByRole('button', { name: 'Refresh history' }).click();
+    await expect(page.getByRole('heading', { name: 'Sign in', exact: true })).toBeVisible();
+    expect(await page.evaluate(() => [localStorage.length, sessionStorage.length])).toEqual([0, 0]);
+    expect(sql('SELECT count(*) FROM loan')).toBe(before);
+    await expect(page.getByText('Els67 Borrower', { exact: true })).toHaveCount(0);
+  });
+}
+
+test('overdue boundary, exact references and unknown AND-filter history remain authoritative', async ({ page }, info) => {
   sql(`INSERT INTO student(id,name,email) VALUES (9223372036854775807,'Els67 Precision','els67.precision@example.test');
     INSERT INTO equipment(id,inventory_code,name,category) VALUES (9007199254740993,'ELS67-OVERDUE','Els67 Overdue','Media'),(9007199254740994,'ELS67-TODAY','Els67 Due Today','Media'),(9007199254740995,'ELS67-RETURNED','Els67 Returned','Media');
     INSERT INTO loan(student_id,equipment_id,borrowing_date,due_date,return_date) VALUES
     (9223372036854775807,9007199254740993,'${day(-5)}','${day(-1)}',NULL),
     (9223372036854775807,9007199254740994,'${day(-5)}','${day()}',NULL),
     (9223372036854775807,9007199254740995,'${day(-5)}','${day(-1)}','${day()}');`);
-  const lookup: string[] = []; page.on('request', request => { if (request.url().includes('/api/students/lookup?')) lookup.push(request.url()); });
+  const exactLookup = (url: string) => new URL(url).pathname === '/api/students/lookup' &&
+    new URL(url).searchParams.get('ids') === '9223372036854775807';
+  const lookup: string[] = [];
+  page.on('requestfailed', request => { if (exactLookup(request.url())) lookup.push(`request failed: ${request.failure()?.errorText}`); });
+  page.on('response', response => { if (exactLookup(response.url())) lookup.push(`HTTP ${response.status()}`); });
   await enter(page); await openLoans(page); await page.getByRole('button', { name: 'Overdue', exact: true }).click();
   await expect(rows(page)).toHaveCount(1); await expect(rows(page).getByRole('heading', { name: 'Els67 Overdue' })).toBeVisible();
-  await expect(rows(page).getByText('Els67 Precision', { exact: true })).toBeVisible(); expect(lookup.some(url => url.includes('9223372036854775807'))).toBe(true);
-  await rows(page).getByRole('button', { name: 'Matching history' }).click(); await expect(page).toHaveURL(/studentId=9223372036854775807&equipmentId=9007199254740993/); await expect(rows(page)).toHaveCount(1);
-  await rows(page).getByRole('link', { name: 'Open equipment' }).click(); await expect(page.getByRole('heading', { name: 'Els67 Overdue', exact: true })).toBeVisible(); await expect(page.getByRole('heading', { name: 'Els67 Due Today', exact: true })).toHaveCount(0);
+  try {
+    await expect(rows(page).getByText('Els67 Precision', { exact: true })).toBeVisible();
+    expect(lookup).toContain('HTTP 200');
+  } finally {
+    await info.attach('exact-borrower-lookup-outcomes', { body: lookup.join('\n'), contentType: 'text/plain' });
+  }
+  const combined = page.waitForResponse(response => {
+    const url = new URL(response.url());
+    return url.pathname === '/api/loans' && url.searchParams.get('studentId') === '9223372036854775807' &&
+      url.searchParams.get('equipmentId') === '9007199254740993';
+  });
+  await rows(page).getByRole('button', { name: 'Matching history' }).click();
+  await expect(page).toHaveURL(/studentId=9223372036854775807&equipmentId=9007199254740993/);
+  const filtered = await combined;
+  expect(filtered.status()).toBe(200);
+  const body = await filtered.text();
+  expect(body).toContain('"studentId":9223372036854775807');
+  expect(body).toContain('"equipmentId":9007199254740993');
+  expect(body).not.toContain('"equipmentId":9007199254740994');
+  await expect(page.getByRole('status').filter({ hasText: '1 matching records · 1 records in this server response' })).toBeVisible();
+  await expect(rows(page)).toHaveCount(1);
+  await rows(page).filter({ has: page.getByRole('heading', { name: 'Els67 Overdue', exact: true }) })
+    .getByRole('link', { name: 'Open equipment' }).click();
+  await waitForWorkspace(page, 'Equipment');
+  await expect(page.getByRole('heading', { name: 'Els67 Overdue', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Els67 Due Today', exact: true })).toHaveCount(0);
   await openLoans(page);
   await page.evaluate(() => { history.pushState({}, '', '/loans?state=all&studentId=9223372036854775806&equipmentId=9007199254740993'); dispatchEvent(new PopStateEvent('popstate')); });
   await expect(page.getByRole('heading', { name: 'No lending records match', exact: true })).toBeVisible();
